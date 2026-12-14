@@ -1,0 +1,42 @@
+[package]
+name = "opensharing-cli"
+description = "Command-line server, Delta Sharing reader, AgentSkill mounter, and VCR capture tool for OpenSharing v2"
+readme = "../../README.md"
+documentation = "https://docs.rs/opensharing-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[[bin]]
+name = "opensharing"
+path = "src/main.rs"
+
+[[test]]
+name = "conformance"
+path = "../../tests/conformance/conformance.rs"
+
+[dependencies]
+opensharing-proto = { version = "0.1.0", path = "../opensharing-proto" }
+opensharing-server = { version = "0.1.0", path = "../opensharing-server" }
+opensharing-client = { version = "0.1.0", path = "../opensharing-client" }
+clap.workspace = true
+tokio.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+axum.workspace = true
+tempfile.workspace = true
+reqwest.workspace = true
+chrono.workspace = true
+arrow-array.workspace = true
+arrow-schema.workspace = true
+parquet.workspace = true
+roaring.workspace = true
+z85.workspace = true

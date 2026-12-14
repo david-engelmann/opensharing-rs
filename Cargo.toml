@@ -1,0 +1,51 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/opensharing-proto",
+    "crates/opensharing-server",
+    "crates/opensharing-client",
+    "crates/opensharing-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+license = "MIT"
+repository = "https://github.com/david-engelmann/opensharing-rs"
+keywords = ["opensharing", "delta-sharing", "databricks", "lakehouse", "ai-agents"]
+categories = ["database", "network-programming", "web-programming"]
+
+[workspace.dependencies]
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+clap = { version = "4", features = ["derive"] }
+tokio = { version = "1", features = ["full"] }
+axum = "0.8"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+sha2 = "0.10"
+hex = "0.4"
+chrono = { version = "0.4", features = ["serde"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+object_store = { version = "0.12", features = ["fs", "aws", "azure", "gcp"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+url = "2"
+tempfile = "3"
+hmac = "0.12"
+subtle = "2"
+futures = "0.3"
+base64 = "0.22"
+regex = "1"
+percent-encoding = "2"
+parquet = { version = "59", default-features = false, features = ["arrow", "snap", "zstd", "lz4", "brotli", "flate2-zlib-rs"] }
+arrow-array = "59"
+arrow-schema = "59"
+arrow-select = "59"
+arrow-json = "59"
+roaring = "0.11"
+z85 = "3"
+crc32fast = "1"
+proptest = "1"

@@ -1,0 +1,42 @@
+[package]
+name = "opensharing-client"
+description = "Async Rust client for OpenSharing v2 and Delta Sharing with Deletion Vector, Column Mapping, and zero-copy cloud storage support"
+readme = "../../README.md"
+documentation = "https://docs.rs/opensharing-client"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+opensharing-proto = { version = "0.1.0", path = "../opensharing-proto" }
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+chrono.workspace = true
+sha2.workspace = true
+hex.workspace = true
+tempfile.workspace = true
+url.workspace = true
+tracing.workspace = true
+percent-encoding.workspace = true
+object_store.workspace = true
+futures.workspace = true
+parquet.workspace = true
+arrow-array.workspace = true
+arrow-schema.workspace = true
+arrow-select.workspace = true
+arrow-json.workspace = true
+roaring.workspace = true
+z85.workspace = true
+crc32fast.workspace = true
+uuid.workspace = true
+bytes = "1"
+
+[dev-dependencies]
+proptest.workspace = true

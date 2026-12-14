@@ -1,0 +1,17 @@
+name: Feature Request
+description: Propose a new OpenSharing v2 / Delta Sharing capability or enhancement
+title: "[feat]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Use Case
+      description: What workflow or protocol feature do you need?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Design
+      description: Suggested API, CLI flag, or protocol support.

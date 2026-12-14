@@ -1,0 +1,6 @@
+{
+  "shareCredentialsVersion": 1,
+  "endpoint": "http://127.0.0.1:8088/api/2.0/sharing",
+  "bearerToken": "dev-recipient-token-123",
+  "expirationTime": "2035-01-01T00:00:00Z"
+}

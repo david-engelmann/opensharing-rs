@@ -1,0 +1,25 @@
+[package]
+name = "opensharing-proto"
+description = "OpenSharing v2 and Delta Sharing wire protocol models, validation, lockfile integrity, and VCR secret scrubber"
+readme = "../../README.md"
+documentation = "https://docs.rs/opensharing-proto"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+chrono.workspace = true
+url.workspace = true
+sha2.workspace = true
+hex.workspace = true
+regex.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true

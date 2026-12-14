@@ -1,0 +1,284 @@
+{
+  "protocolVersion": "2.0",
+  "provider": "opensharing-reference-scrubbed",
+  "recordedAt": "2026-12-10T00:00:00Z",
+  "interactions": [
+    {
+      "name": "list_shares",
+      "request": {
+        "method": "GET",
+        "path": "/api/2.0/sharing/shares",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "items": [
+            {
+              "name": "agent_hub",
+              "id": "11111111-1111-4111-8111-111111111111"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "get_share",
+      "request": {
+        "method": "GET",
+        "path": "/api/2.0/sharing/shares/agent_hub",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "share": {
+            "name": "agent_hub",
+            "id": "11111111-1111-4111-8111-111111111111"
+          }
+        }
+      }
+    },
+    {
+      "name": "list_schemas",
+      "request": {
+        "method": "GET",
+        "path": "/api/2.0/sharing/shares/agent_hub/schemas",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "name": "core",
+              "share": "agent_hub"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "query_table",
+      "request": {
+        "method": "POST",
+        "path": "/api/2.0/sharing/shares/agent_hub/schemas/core/tables/benchmark_scores/query",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/x-ndjson",
+          "Delta-Table-Version": "1"
+        },
+        "body": "{\"protocol\":{\"minReaderVersion\":1}}\n{\"metaData\":{\"id\":\"tbl-1\",\"name\":\"benchmark_scores\",\"format\":{\"provider\":\"parquet\"},\"schemaString\":\"{\\\"type\\\":\\\"struct\\\",\\\"fields\\\":[]}\",\"partitionColumns\":[],\"version\":1,\"size\":41,\"numFiles\":1}}\n{\"file\":{\"url\":\"https://REDACTED_WORKSPACE_HOST/signed/part-0000.parquet?X-Amz-Signature=REDACTED_SIGNATURE\",\"id\":\"f1\",\"partitionValues\":{},\"size\":41,\"version\":1,\"expirationTimestamp\":1900000000000}}\n{\"endStreamAction\":{\"minUrlExpirationTimestamp\":1900000000000}}\n"
+      }
+    },
+    {
+      "name": "get_volume",
+      "request": {
+        "method": "GET",
+        "path": "/api/2.0/sharing/shares/agent_hub/schemas/core/volumes/eval_corpus",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "name": "eval_corpus",
+          "schema": "core",
+          "share": "agent_hub",
+          "id": "44444444-4444-4444-8444-444444444444",
+          "storageLocation": "s3://opensharing-scrubbed/volumes/eval_corpus/"
+        }
+      }
+    },
+    {
+      "name": "vend_volume_credentials",
+      "request": {
+        "method": "POST",
+        "path": "/api/2.0/sharing/shares/agent_hub/schemas/core/volumes/eval_corpus/temporary-volume-credentials",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "expirationTime": 1900000000000,
+          "awsTempCredentials": {
+            "accessKeyId": "REDACTED_CREDENTIAL",
+            "secretAccessKey": "REDACTED_CREDENTIAL",
+            "sessionToken": "REDACTED_CREDENTIAL"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_model",
+      "request": {
+        "method": "GET",
+        "path": "/api/2.0/sharing/shares/agent_hub/schemas/core/models/tiny-reranker",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "name": "tiny-reranker",
+          "schema": "core",
+          "share": "agent_hub",
+          "aliases": {
+            "champion": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "get_model_version",
+      "request": {
+        "method": "GET",
+        "path": "/api/2.0/sharing/shares/agent_hub/schemas/core/models/tiny-reranker/versions/1",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "modelName": "tiny-reranker",
+          "version": 1,
+          "schema": "core",
+          "share": "agent_hub",
+          "status": "READY",
+          "storageLocation": "r2://opensharing-scrubbed/models/tiny-reranker/v1/"
+        }
+      }
+    },
+    {
+      "name": "vend_model_credentials",
+      "request": {
+        "method": "POST",
+        "path": "/api/2.0/sharing/shares/agent_hub/schemas/core/models/tiny-reranker/versions/1/temporary-model-credentials",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "expirationTime": 1900000000000,
+          "r2Credentials": {
+            "accessKeyId": "REDACTED_CREDENTIAL",
+            "secretAccessKey": "REDACTED_CREDENTIAL",
+            "sessionToken": "REDACTED_CREDENTIAL",
+            "endpoint": "https://r2.example.invalid"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_skill",
+      "request": {
+        "method": "GET",
+        "path": "/api/2.0/sharing/shares/agent_hub/schemas/core/skills/hello-skill",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "name": "hello-skill",
+          "schema": "core",
+          "share": "agent_hub",
+          "description": "Sample governed AgentSkill",
+          "storageLocation": "s3://opensharing-scrubbed/skills/hello-skill/",
+          "license": "MIT",
+          "compatibility": "Any AgentSkills-compatible coding agent",
+          "allowedTools": "Read Grep"
+        }
+      }
+    },
+    {
+      "name": "vend_skill_credentials",
+      "request": {
+        "method": "POST",
+        "path": "/api/2.0/sharing/shares/agent_hub/schemas/core/skills/hello-skill/temporary-skill-credentials",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "expirationTime": 1900000000000,
+          "awsTempCredentials": {
+            "accessKeyId": "REDACTED_CREDENTIAL",
+            "secretAccessKey": "REDACTED_CREDENTIAL",
+            "sessionToken": "REDACTED_CREDENTIAL"
+          }
+        }
+      }
+    },
+    {
+      "name": "error_401",
+      "request": {
+        "method": "GET",
+        "path": "/api/2.0/sharing/shares"
+      },
+      "response": {
+        "status": 401,
+        "body": {
+          "errorCode": "UNAUTHENTICATED",
+          "message": "invalid bearer token"
+        }
+      }
+    },
+    {
+      "name": "error_403",
+      "request": {
+        "method": "GET",
+        "path": "/api/2.0/sharing/shares/enterprise_private"
+      },
+      "response": {
+        "status": 403,
+        "body": {
+          "errorCode": "PERMISSION_DENIED",
+          "message": "recipient is not authorized for share 'enterprise_private'"
+        }
+      }
+    },
+    {
+      "name": "error_404",
+      "request": {
+        "method": "GET",
+        "path": "/api/2.0/sharing/shares/agent_hub/schemas/core/skills/missing-skill"
+      },
+      "response": {
+        "status": 404,
+        "body": {
+          "errorCode": "SKILL_NOT_FOUND",
+          "message": "skill 'missing-skill' not found"
+        }
+      }
+    }
+  ]
+}

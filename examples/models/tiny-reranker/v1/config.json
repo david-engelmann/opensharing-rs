@@ -1,0 +1,5 @@
+{
+  "architecture": "tiny-reranker",
+  "version": 1,
+  "hidden_size": 64
+}

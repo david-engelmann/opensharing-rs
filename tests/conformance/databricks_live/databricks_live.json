@@ -1,0 +1,1135 @@
+{
+  "protocolVersion": "2.0",
+  "provider": "https://REDACTED_WORKSPACE_HOST/api/2.0/opensharing/metastores/79eae0a2-15aa-4d4d-a30c-a61f5738dc81",
+  "recordedAt": "2026-12-13T20:36:32.242134+00:00",
+  "interactions": [
+    {
+      "name": "list_shares",
+      "request": {
+        "method": "GET",
+        "path": "/api/2.0/opensharing/metastores/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/shares",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "100",
+          "content-type": "application/json",
+          "date": "Sun, 13 Dec 2026 20:35:49 GMT",
+          "server": "databricks",
+          "server-timing": "request_id;dur=0;desc=\"6586d494-bcd1-4379-af5d-08097629fed5\", client_protocol;dur=0;desc=\"HTTP/2\"",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "vary": "Accept-Encoding",
+          "x-content-type-options": "nosniff",
+          "x-request-id": "6586d494-bcd1-4379-af5d-08097629fed5"
+        },
+        "body": {
+          "items": [
+            {
+              "has_genie_space": false,
+              "id": "4a0d9330-3172-43bf-85bc-6a075ba495e5",
+              "name": "agent_hub"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "get_share",
+      "request": {
+        "method": "GET",
+        "path": "/api/2.0/opensharing/metastores/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/shares/agent_hub",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "74",
+          "content-type": "application/json",
+          "date": "Sun, 13 Dec 2026 20:35:49 GMT",
+          "server": "databricks",
+          "server-timing": "request_id;dur=0;desc=\"50acd197-3b70-4156-84ec-51dd64cd484b\", client_protocol;dur=0;desc=\"HTTP/2\"",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "vary": "Accept-Encoding",
+          "x-content-type-options": "nosniff",
+          "x-request-id": "50acd197-3b70-4156-84ec-51dd64cd484b"
+        },
+        "body": {
+          "share": {
+            "id": "4a0d9330-3172-43bf-85bc-6a075ba495e5",
+            "name": "agent_hub"
+          }
+        }
+      }
+    },
+    {
+      "name": "list_all_tables",
+      "request": {
+        "method": "GET",
+        "path": "/api/2.0/opensharing/metastores/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/shares/agent_hub/all-tables",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "988",
+          "content-type": "application/json",
+          "date": "Sun, 13 Dec 2026 20:35:49 GMT",
+          "server": "databricks",
+          "server-timing": "request_id;dur=0;desc=\"251c6731-f7c3-4587-bbd9-2e9bd529bb8c\", client_protocol;dur=0;desc=\"HTTP/2\"",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "vary": "Accept-Encoding",
+          "x-content-type-options": "nosniff",
+          "x-request-id": "251c6731-f7c3-4587-bbd9-2e9bd529bb8c"
+        },
+        "body": {
+          "items": [
+            {
+              "accessModes": [
+                "url",
+                "dir"
+              ],
+              "id": "3b2acbb9-1171-47da-8e23-795d231f27d9",
+              "location": "r2://databricks-explorer@REDACTED_R2_ACCOUNT.r2.cloudflarestorage.com/opensharing/__unitystorage/catalogs/2f60d929-7243-49f2-b725-ec6c1e0804f9/tables/247d67af-0f54-4a90-8313-2c71c4088626",
+              "name": "benchmark_scores",
+              "schema": "core",
+              "share": "agent_hub",
+              "share_id": "4a0d9330-3172-43bf-85bc-6a075ba495e5"
+            },
+            {
+              "accessModes": [
+                "url",
+                "dir"
+              ],
+              "id": "796297e1-363b-40a2-993e-c067cfac5b6b",
+              "location": "r2://databricks-explorer@REDACTED_R2_ACCOUNT.r2.cloudflarestorage.com/opensharing/__unitystorage/catalogs/2f60d929-7243-49f2-b725-ec6c1e0804f9/tables/ca17c834-970d-4e81-a186-346752b12fdd",
+              "name": "dv_cm_table",
+              "schema": "core",
+              "share": "agent_hub",
+              "share_id": "4a0d9330-3172-43bf-85bc-6a075ba495e5"
+            },
+            {
+              "accessModes": [
+                "url"
+              ],
+              "id": "7b532505-5e87-4bad-8ce5-b15a95abaf31",
+              "name": "default_modern_table",
+              "schema": "core",
+              "share": "agent_hub",
+              "share_id": "4a0d9330-3172-43bf-85bc-6a075ba495e5"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "list_schemas",
+      "request": {
+        "method": "GET",
+        "path": "/api/2.0/opensharing/metastores/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/shares/agent_hub/schemas",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "47",
+          "content-type": "application/json",
+          "date": "Sun, 13 Dec 2026 20:35:49 GMT",
+          "server": "databricks",
+          "server-timing": "request_id;dur=0;desc=\"bde24ddd-9664-497b-ab0c-3c3201f03ab1\", client_protocol;dur=0;desc=\"HTTP/2\"",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "vary": "Accept-Encoding",
+          "x-content-type-options": "nosniff",
+          "x-request-id": "bde24ddd-9664-497b-ab0c-3c3201f03ab1"
+        },
+        "body": {
+          "items": [
+            {
+              "name": "core",
+              "share": "agent_hub"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "list_tables",
+      "request": {
+        "method": "GET",
+        "path": "/api/2.0/opensharing/metastores/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/shares/agent_hub/schemas/core/tables",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "988",
+          "content-type": "application/json",
+          "date": "Sun, 13 Dec 2026 20:35:49 GMT",
+          "server": "databricks",
+          "server-timing": "request_id;dur=0;desc=\"67180e12-aa26-46a1-bd53-0611d6dead8e\", client_protocol;dur=0;desc=\"HTTP/2\"",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "vary": "Accept-Encoding",
+          "x-content-type-options": "nosniff",
+          "x-request-id": "67180e12-aa26-46a1-bd53-0611d6dead8e"
+        },
+        "body": {
+          "items": [
+            {
+              "accessModes": [
+                "url",
+                "dir"
+              ],
+              "id": "3b2acbb9-1171-47da-8e23-795d231f27d9",
+              "location": "r2://databricks-explorer@REDACTED_R2_ACCOUNT.r2.cloudflarestorage.com/opensharing/__unitystorage/catalogs/2f60d929-7243-49f2-b725-ec6c1e0804f9/tables/247d67af-0f54-4a90-8313-2c71c4088626",
+              "name": "benchmark_scores",
+              "schema": "core",
+              "share": "agent_hub",
+              "share_id": "4a0d9330-3172-43bf-85bc-6a075ba495e5"
+            },
+            {
+              "accessModes": [
+                "url",
+                "dir"
+              ],
+              "id": "796297e1-363b-40a2-993e-c067cfac5b6b",
+              "location": "r2://databricks-explorer@REDACTED_R2_ACCOUNT.r2.cloudflarestorage.com/opensharing/__unitystorage/catalogs/2f60d929-7243-49f2-b725-ec6c1e0804f9/tables/ca17c834-970d-4e81-a186-346752b12fdd",
+              "name": "dv_cm_table",
+              "schema": "core",
+              "share": "agent_hub",
+              "share_id": "4a0d9330-3172-43bf-85bc-6a075ba495e5"
+            },
+            {
+              "accessModes": [
+                "url"
+              ],
+              "id": "7b532505-5e87-4bad-8ce5-b15a95abaf31",
+              "name": "default_modern_table",
+              "schema": "core",
+              "share": "agent_hub",
+              "share_id": "4a0d9330-3172-43bf-85bc-6a075ba495e5"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "get_table_version",
+      "request": {
+        "method": "GET",
+        "path": "/api/2.0/opensharing/metastores/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/shares/agent_hub/schemas/core/tables/benchmark_scores/version",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "date": "Sun, 13 Dec 2026 20:35:51 GMT",
+          "delta-sharing-capabilities": "responseformat=parquet",
+          "delta-table-version": "1",
+          "server": "databricks",
+          "server-timing": "request_id;dur=0;desc=\"0f3c21bb-09ba-4447-ac60-e1d67ead0a0f\", client_protocol;dur=0;desc=\"HTTP/2\"",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "vary": "Accept-Encoding",
+          "x-content-type-options": "nosniff",
+          "x-request-id": "0f3c21bb-09ba-4447-ac60-e1d67ead0a0f"
+        },
+        "body": null
+      }
+    },
+    {
+      "name": "get_table_metadata",
+      "request": {
+        "method": "GET",
+        "path": "/api/2.0/opensharing/metastores/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/shares/agent_hub/schemas/core/tables/benchmark_scores/metadata",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN",
+          "delta-sharing-capabilities": "responseformat=parquet"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/x-ndjson; charset=utf-8",
+          "date": "Sun, 13 Dec 2026 20:35:52 GMT",
+          "delta-sharing-capabilities": "responseformat=parquet",
+          "delta-table-version": "1",
+          "server": "databricks",
+          "server-timing": "request_id;dur=0;desc=\"dbcf1941-162c-4b22-9518-ea7162f87d4e\", client_protocol;dur=0;desc=\"HTTP/2\"",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "x-content-type-options": "nosniff",
+          "x-request-id": "dbcf1941-162c-4b22-9518-ea7162f87d4e"
+        },
+        "body": "{\"protocol\":{\"minReaderVersion\":1}}\n{\"metaData\":{\"id\":\"3b2acbb9-1171-47da-8e23-795d231f27d9\",\"format\":{\"provider\":\"parquet\"},\"schemaString\":\"{\\\"type\\\":\\\"struct\\\",\\\"fields\\\":[{\\\"name\\\":\\\"model\\\",\\\"type\\\":\\\"string\\\",\\\"nullable\\\":true,\\\"metadata\\\":{}},{\\\"name\\\":\\\"score\\\",\\\"type\\\":\\\"double\\\",\\\"nullable\\\":true,\\\"metadata\\\":{}}]}\",\"partitionColumns\":[],\"configuration\":{\"enableChangeDataFeed\":\"true\"},\"size\":1218,\"numFiles\":1,\"location\":\"r2://databricks-explorer@REDACTED_R2_ACCOUNT.r2.cloudflarestorage.com/opensharing/__unitystorage/catalogs/2f60d929-7243-49f2-b725-ec6c1e0804f9/tables/247d67af-0f54-4a90-8313-2c71c4088626\",\"accessModes\":[\"url\",\"dir\"]}}\n"
+      }
+    },
+    {
+      "name": "get_table_metadata_delta",
+      "request": {
+        "method": "GET",
+        "path": "/api/2.0/opensharing/metastores/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/shares/agent_hub/schemas/core/tables/benchmark_scores/metadata",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN",
+          "delta-sharing-capabilities": "responseformat=delta;readerfeatures=deletionvectors,columnmapping,timestampntz,v2checkpoint,domainmetadata,incommittimestamp,vacuumprotocolcheck,catalogmanaged,rowtracking"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/x-ndjson; charset=utf-8",
+          "date": "Sun, 13 Dec 2026 20:35:54 GMT",
+          "delta-sharing-capabilities": "responseformat=delta",
+          "delta-table-version": "1",
+          "server": "databricks",
+          "server-timing": "request_id;dur=0;desc=\"56da0c73-3f78-4661-8b7a-eb35c9a87e86\", client_protocol;dur=0;desc=\"HTTP/2\"",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "x-content-type-options": "nosniff",
+          "x-request-id": "56da0c73-3f78-4661-8b7a-eb35c9a87e86"
+        },
+        "body": "{\"protocol\":{\"deltaProtocol\":{\"minReaderVersion\":1,\"minWriterVersion\":7,\"writerFeatures\":[\"domainMetadata\",\"rowTracking\",\"invariants\",\"changeDataFeed\",\"appendOnly\"]}}}\n{\"metaData\":{\"size\":1218,\"numFiles\":1,\"deltaMetadata\":{\"id\":\"3b2acbb9-1171-47da-8e23-795d231f27d9\",\"format\":{\"provider\":\"parquet\",\"options\":{}},\"schemaString\":\"{\\\"type\\\":\\\"struct\\\",\\\"fields\\\":[{\\\"name\\\":\\\"model\\\",\\\"type\\\":\\\"string\\\",\\\"nullable\\\":true,\\\"metadata\\\":{}},{\\\"name\\\":\\\"score\\\",\\\"type\\\":\\\"double\\\",\\\"nullable\\\":true,\\\"metadata\\\":{}}]}\",\"partitionColumns\":[],\"configuration\":{\"delta.parquet.compression.codec\":\"zstd\",\"delta.enableChangeDataFeed\":\"true\",\"delta.enableDeletionVectors\":\"false\",\"delta.checkpoint.writeStatsAsStruct\":\"true\",\"delta.enableRowTracking\":\"true\",\"delta.checkpoint.writeStatsAsJson\":\"false\",\"delta.rowTracking.materializedRowCommitVersionColumnName\":\"_row-commit-version-col-7a3644f2-532a-44e4-a6ee-8a9da1565cda\",\"delta.rowTracking.materializedRowIdColumnName\":\"_row-id-col-a17a7f64-1fac-4bbb-8480-2798639fcfc7\"},\"createdTime\":1797194019252},\"location\":\"r2://databricks-explorer@REDACTED_R2_ACCOUNT.r2.cloudflarestorage.com/opensharing/__unitystorage/catalogs/2f60d929-7243-49f2-b725-ec6c1e0804f9/tables/247d67af-0f54-4a90-8313-2c71c4088626\",\"accessModes\":[\"url\",\"dir\"]}}\n"
+      }
+    },
+    {
+      "name": "query_table",
+      "request": {
+        "method": "POST",
+        "path": "/api/2.0/opensharing/metastores/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/shares/agent_hub/schemas/core/tables/benchmark_scores/query",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN",
+          "delta-sharing-capabilities": "responseformat=parquet"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/x-ndjson; charset=utf-8",
+          "date": "Sun, 13 Dec 2026 20:35:55 GMT",
+          "delta-sharing-capabilities": "responseformat=parquet",
+          "delta-table-version": "1",
+          "server": "databricks",
+          "server-timing": "request_id;dur=0;desc=\"36d316c5-8525-4dc8-8692-4eea7f5637e7\", client_protocol;dur=0;desc=\"HTTP/2\"",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "x-content-type-options": "nosniff",
+          "x-request-id": "36d316c5-8525-4dc8-8692-4eea7f5637e7"
+        },
+        "body": "{\"protocol\":{\"minReaderVersion\":1}}\n{\"metaData\":{\"id\":\"3b2acbb9-1171-47da-8e23-795d231f27d9\",\"format\":{\"provider\":\"parquet\"},\"schemaString\":\"{\\\"type\\\":\\\"struct\\\",\\\"fields\\\":[{\\\"name\\\":\\\"model\\\",\\\"type\\\":\\\"string\\\",\\\"nullable\\\":true,\\\"metadata\\\":{}},{\\\"name\\\":\\\"score\\\",\\\"type\\\":\\\"double\\\",\\\"nullable\\\":true,\\\"metadata\\\":{}}]}\",\"partitionColumns\":[],\"configuration\":{\"enableChangeDataFeed\":\"true\"},\"size\":1218,\"numFiles\":1,\"location\":\"r2://databricks-explorer@REDACTED_R2_ACCOUNT.r2.cloudflarestorage.com/opensharing/__unitystorage/catalogs/2f60d929-7243-49f2-b725-ec6c1e0804f9/tables/247d67af-0f54-4a90-8313-2c71c4088626\",\"accessModes\":[\"url\",\"dir\"]}}\n{\"file\":{\"url\":\"https://databricks-explorer.REDACTED_R2_ACCOUNT.r2.cloudflarestorage.com/opensharing/__unitystorage/catalogs/2f60d929-7243-49f2-b725-ec6c1e0804f9/tables/247d67af-0f54-4a90-8313-2c71c4088626/part-00000-c01c1d6a-b6bb-4eb3-be97-5edee0f264f1.c000.zstd.parquet?X-Amz-Security-Token=REDACTED_SIGNATURE&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261213T203555Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3599&X-Amz-Credential=REDACTED_SIGNATURE&X-Amz-Signature=REDACTED_SIGNATURE\",\"expirationTimestamp\":1797197754352,\"id\":\"a5c8580e8fafa533c0b4e87adc736062\",\"partitionValues\":{},\"size\":1218,\"stats\":\"{\\\"numRecords\\\":3,\\\"nullCount\\\":{\\\"model\\\":0,\\\"score\\\":0},\\\"minValues\\\":{\\\"model\\\":\\\"opensharing-eval-large\\\",\\\"score\\\":0.87},\\\"maxValues\\\":{\\\"model\\\":\\\"opensharing-eval-small\\\",\\\"score\\\":0.96}}\"}}\n"
+      }
+    },
+    {
+      "name": "query_table_delta",
+      "request": {
+        "method": "POST",
+        "path": "/api/2.0/opensharing/metastores/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/shares/agent_hub/schemas/core/tables/benchmark_scores/query",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN",
+          "delta-sharing-capabilities": "responseformat=delta;readerfeatures=deletionvectors,columnmapping,timestampntz,v2checkpoint,domainmetadata,incommittimestamp,vacuumprotocolcheck,catalogmanaged,rowtracking"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/x-ndjson; charset=utf-8",
+          "date": "Sun, 13 Dec 2026 20:35:57 GMT",
+          "delta-sharing-capabilities": "responseformat=delta",
+          "delta-table-version": "1",
+          "server": "databricks",
+          "server-timing": "request_id;dur=0;desc=\"a0546510-b2d7-45a6-994a-ce6700327ffd\", client_protocol;dur=0;desc=\"HTTP/2\"",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "x-content-type-options": "nosniff",
+          "x-request-id": "a0546510-b2d7-45a6-994a-ce6700327ffd"
+        },
+        "body": "{\"protocol\":{\"deltaProtocol\":{\"minReaderVersion\":1,\"minWriterVersion\":7,\"writerFeatures\":[\"domainMetadata\",\"rowTracking\",\"invariants\",\"changeDataFeed\",\"appendOnly\"]}}}\n{\"metaData\":{\"size\":1218,\"numFiles\":1,\"deltaMetadata\":{\"id\":\"3b2acbb9-1171-47da-8e23-795d231f27d9\",\"format\":{\"provider\":\"parquet\",\"options\":{}},\"schemaString\":\"{\\\"type\\\":\\\"struct\\\",\\\"fields\\\":[{\\\"name\\\":\\\"model\\\",\\\"type\\\":\\\"string\\\",\\\"nullable\\\":true,\\\"metadata\\\":{}},{\\\"name\\\":\\\"score\\\",\\\"type\\\":\\\"double\\\",\\\"nullable\\\":true,\\\"metadata\\\":{}}]}\",\"partitionColumns\":[],\"configuration\":{\"delta.parquet.compression.codec\":\"zstd\",\"delta.enableChangeDataFeed\":\"true\",\"delta.enableDeletionVectors\":\"false\",\"delta.checkpoint.writeStatsAsStruct\":\"true\",\"delta.enableRowTracking\":\"true\",\"delta.checkpoint.writeStatsAsJson\":\"false\",\"delta.rowTracking.materializedRowCommitVersionColumnName\":\"_row-commit-version-col-7a3644f2-532a-44e4-a6ee-8a9da1565cda\",\"delta.rowTracking.materializedRowIdColumnName\":\"_row-id-col-a17a7f64-1fac-4bbb-8480-2798639fcfc7\"},\"createdTime\":1797194019252},\"location\":\"r2://databricks-explorer@REDACTED_R2_ACCOUNT.r2.cloudflarestorage.com/opensharing/__unitystorage/catalogs/2f60d929-7243-49f2-b725-ec6c1e0804f9/tables/247d67af-0f54-4a90-8313-2c71c4088626\",\"accessModes\":[\"url\",\"dir\"]}}\n{\"file\":{\"id\":\"295520a7ec7514ab7bfd539187ec97bd4a331696c8681ca52b54c505d5b71782\",\"expirationTimestamp\":1797197756305,\"deltaSingleAction\":{\"add\":{\"path\":\"https://databricks-explorer.REDACTED_R2_ACCOUNT.r2.cloudflarestorage.com/opensharing/__unitystorage/catalogs/2f60d929-7243-49f2-b725-ec6c1e0804f9/tables/247d67af-0f54-4a90-8313-2c71c4088626/part-00000-c01c1d6a-b6bb-4eb3-be97-5edee0f264f1.c000.zstd.parquet?X-Amz-Security-Token=REDACTED_SIGNATURE&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261213T203557Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3599&X-Amz-Credential=REDACTED_SIGNATURE&X-Amz-Signature=REDACTED_SIGNATURE\",\"partitionValues\":{},\"size\":1218,\"modificationTime\":1797194027000,\"dataChange\":true,\"stats\":\"{\\\"numRecords\\\":3,\\\"nullCount\\\":{\\\"model\\\":0,\\\"score\\\":0},\\\"minValues\\\":{\\\"model\\\":\\\"opensharing-eval-large\\\",\\\"score\\\":0.87},\\\"maxValues\\\":{\\\"model\\\":\\\"opensharing-eval-small\\\",\\\"score\\\":0.96}}\",\"tags\":{},\"baseRowId\":0,\"defaultRowCommitVersion\":1}},\"url\":\"https://databricks-explorer.REDACTED_R2_ACCOUNT.r2.cloudflarestorage.com/opensharing/__unitystorage/catalogs/2f60d929-7243-49f2-b725-ec6c1e0804f9/tables/247d67af-0f54-4a90-8313-2c71c4088626/part-00000-c01c1d6a-b6bb-4eb3-be97-5edee0f264f1.c000.zstd.parquet?X-Amz-Security-Token=REDACTED_SIGNATURE&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261213T203557Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3599&X-Amz-Credential=REDACTED_SIGNATURE&X-Amz-Signature=REDACTED_SIGNATURE\"}}\n"
+      }
+    },
+    {
+      "name": "query_table_changes",
+      "request": {
+        "method": "GET",
+        "path": "/api/2.0/opensharing/metastores/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/shares/agent_hub/schemas/core/tables/benchmark_scores/changes",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN",
+          "delta-sharing-capabilities": "responseformat=delta;readerfeatures=deletionvectors,columnmapping,timestampntz,v2checkpoint,domainmetadata,incommittimestamp,vacuumprotocolcheck,catalogmanaged,rowtracking"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/x-ndjson; charset=utf-8",
+          "date": "Sun, 13 Dec 2026 20:36:03 GMT",
+          "delta-sharing-capabilities": "responseformat=delta",
+          "delta-table-version": "1",
+          "server": "databricks",
+          "server-timing": "request_id;dur=0;desc=\"61defcbf-09e4-4138-91b3-831db22b28ae\", client_protocol;dur=0;desc=\"HTTP/2\"",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "x-content-type-options": "nosniff",
+          "x-request-id": "61defcbf-09e4-4138-91b3-831db22b28ae"
+        },
+        "body": "{\"protocol\":{\"deltaProtocol\":{\"minReaderVersion\":1,\"minWriterVersion\":7,\"writerFeatures\":[\"domainMetadata\",\"rowTracking\",\"invariants\",\"changeDataFeed\",\"appendOnly\"]}}}\n{\"metaData\":{\"deltaMetadata\":{\"id\":\"3b2acbb9-1171-47da-8e23-795d231f27d9\",\"format\":{\"provider\":\"parquet\",\"options\":{}},\"schemaString\":\"{\\\"type\\\":\\\"struct\\\",\\\"fields\\\":[{\\\"name\\\":\\\"model\\\",\\\"type\\\":\\\"string\\\",\\\"nullable\\\":true,\\\"metadata\\\":{}},{\\\"name\\\":\\\"score\\\",\\\"type\\\":\\\"double\\\",\\\"nullable\\\":true,\\\"metadata\\\":{}}]}\",\"partitionColumns\":[],\"configuration\":{\"delta.parquet.compression.codec\":\"zstd\",\"delta.enableChangeDataFeed\":\"true\",\"delta.enableDeletionVectors\":\"false\",\"delta.checkpoint.writeStatsAsStruct\":\"true\",\"delta.enableRowTracking\":\"true\",\"delta.checkpoint.writeStatsAsJson\":\"false\",\"delta.rowTracking.materializedRowCommitVersionColumnName\":\"_row-commit-version-col-7a3644f2-532a-44e4-a6ee-8a9da1565cda\",\"delta.rowTracking.materializedRowIdColumnName\":\"_row-id-col-a17a7f64-1fac-4bbb-8480-2798639fcfc7\"},\"createdTime\":1797194019252},\"location\":\"r2://databricks-explorer@REDACTED_R2_ACCOUNT.r2.cloudflarestorage.com/opensharing/__unitystorage/catalogs/2f60d929-7243-49f2-b725-ec6c1e0804f9/tables/247d67af-0f54-4a90-8313-2c71c4088626\",\"accessModes\":[\"url\",\"dir\"]}}\n{\"file\":{\"id\":\"295520a7ec7514ab7bfd539187ec97bd4a331696c8681ca52b54c505d5b71782\",\"version\":1,\"timestamp\":1797194028707,\"expirationTimestamp\":1797197758200,\"deltaSingleAction\":{\"add\":{\"path\":\"https://databricks-explorer.REDACTED_R2_ACCOUNT.r2.cloudflarestorage.com/opensharing/__unitystorage/catalogs/2f60d929-7243-49f2-b725-ec6c1e0804f9/tables/247d67af-0f54-4a90-8313-2c71c4088626/part-00000-c01c1d6a-b6bb-4eb3-be97-5edee0f264f1.c000.zstd.parquet?X-Amz-Security-Token=REDACTED_SIGNATURE&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261213T203606Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3599&X-Amz-Credential=REDACTED_SIGNATURE&X-Amz-Signature=REDACTED_SIGNATURE\",\"partitionValues\":{},\"size\":1218,\"modificationTime\":1797194027000,\"dataChange\":true,\"stats\":\"{\\\"numRecords\\\":3,\\\"nullCount\\\":{\\\"model\\\":0,\\\"score\\\":0},\\\"minValues\\\":{\\\"model\\\":\\\"opensharing-eval-large\\\",\\\"score\\\":0.87},\\\"maxValues\\\":{\\\"model\\\":\\\"opensharing-eval-small\\\",\\\"score\\\":0.96}}\",\"tags\":{},\"baseRowId\":0,\"defaultRowCommitVersion\":1}},\"url\":\"https://databricks-explorer.REDACTED_R2_ACCOUNT.r2.cloudflarestorage.com/opensharing/__unitystorage/catalogs/2f60d929-7243-49f2-b725-ec6c1e0804f9/tables/247d67af-0f54-4a90-8313-2c71c4088626/part-00000-c01c1d6a-b6bb-4eb3-be97-5edee0f264f1.c000.zstd.parquet?X-Amz-Security-Token=REDACTED_SIGNATURE&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261213T203606Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3599&X-Amz-Credential=REDACTED_SIGNATURE&X-Amz-Signature=REDACTED_SIGNATURE\"}}\n"
+      }
+    },
+    {
+      "name": "vend_table_credentials",
+      "request": {
+        "method": "POST",
+        "path": "/api/2.0/opensharing/metastores/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/shares/agent_hub/schemas/core/tables/benchmark_scores/temporary-table-credentials",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN"
+        },
+        "body": {
+          "accessModes": [
+            "dir"
+          ]
+        }
+      },
+      "response": {
+        "status": 501,
+        "headers": {
+          "content-length": "424",
+          "content-type": "application/json",
+          "date": "Sun, 13 Dec 2026 20:36:07 GMT",
+          "server": "databricks",
+          "server-timing": "request_id;dur=0;desc=\"c487267b-4155-46cf-a4ed-706fc307eba2\", client_protocol;dur=0;desc=\"HTTP/2\"",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "vary": "Accept-Encoding",
+          "x-content-type-options": "nosniff",
+          "x-request-id": "c487267b-4155-46cf-a4ed-706fc307eba2"
+        },
+        "body": {
+          "details": [
+            {
+              "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+              "domain": "data-sharing.databricks.com",
+              "metadata": {
+                "dsError": "DS_UNSUPPORTED_OPERATION",
+                "message": "Unsupported temporary credential type from Unity Catalog: R2TempCredentials"
+              },
+              "reason": "DS_UNSUPPORTED_OPERATION"
+            }
+          ],
+          "error_code": "NOT_IMPLEMENTED",
+          "message": "DS_UNSUPPORTED_OPERATION: Unsupported temporary credential type from Unity Catalog: R2TempCredentials"
+        }
+      }
+    },
+    {
+      "name": "get_table_version:dv_cm_table",
+      "request": {
+        "method": "GET",
+        "path": "/api/2.0/opensharing/metastores/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/shares/agent_hub/schemas/core/tables/dv_cm_table/version",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "date": "Sun, 13 Dec 2026 20:36:08 GMT",
+          "delta-sharing-capabilities": "responseformat=parquet",
+          "delta-table-version": "14",
+          "server": "databricks",
+          "server-timing": "request_id;dur=0;desc=\"49e07bf1-80f1-4a5b-bdb8-86567890c2bf\", client_protocol;dur=0;desc=\"HTTP/2\"",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "vary": "Accept-Encoding",
+          "x-content-type-options": "nosniff",
+          "x-request-id": "49e07bf1-80f1-4a5b-bdb8-86567890c2bf"
+        },
+        "body": null
+      }
+    },
+    {
+      "name": "get_table_metadata:dv_cm_table",
+      "request": {
+        "method": "GET",
+        "path": "/api/2.0/opensharing/metastores/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/shares/agent_hub/schemas/core/tables/dv_cm_table/metadata",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN",
+          "delta-sharing-capabilities": "responseformat=parquet"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "1600",
+          "content-type": "application/octet-stream",
+          "date": "Sun, 13 Dec 2026 20:36:10 GMT",
+          "server": "databricks",
+          "server-timing": "request_id;dur=0;desc=\"43acb98a-22e0-4baa-b0ae-50f86c3706c4\", client_protocol;dur=0;desc=\"HTTP/2\"",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "x-content-type-options": "nosniff",
+          "x-request-id": "43acb98a-22e0-4baa-b0ae-50f86c3706c4"
+        },
+        "body": {
+          "details": [
+            {
+              "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+              "domain": "data-sharing.databricks.com",
+              "metadata": {
+                "dsError": "DS_UNSUPPORTED_DELTA_TABLE_FEATURES",
+                "historySharingStatusStr": " historyShared:true, startVersion: 0.",
+                "optionStr": "For DeletionVectors, use DBR with version 14.1(14.2 for CDF and streaming) or higher, or delta-sharing-spark with version 3.1 or higher, and set option (\"responseFormat\", \"delta\") to query the table. Or use delta_sharing python connector with version 1.1 or higher. Or ask your provider to disable DeletionVectors with\n (`ALTER TABLE <table_name> SET TBLPROPERTIES (delta.enableDeletionVectors=false)`),\n rewrite it without Deletion Vectors (`REORG TABLE <table_name> APPLY(PURGE)`).",
+                "tableFeatures": "delta.enableDeletionVectors, delta.columnMapping.mode",
+                "versionStr": " version: 14."
+              },
+              "reason": "DS_UNSUPPORTED_DELTA_TABLE_FEATURES"
+            }
+          ],
+          "error_code": "INVALID_PARAMETER_VALUE",
+          "message": "DS_UNSUPPORTED_DELTA_TABLE_FEATURES: Table features delta.enableDeletionVectors, delta.columnMapping.mode are found in table version: 14. historyShared:true, startVersion: 0. For DeletionVectors, use DBR with version 14.1(14.2 for CDF and streaming) or higher, or delta-sharing-spark with version 3.1 or higher, and set option (\"responseFormat\", \"delta\") to query the table. Or use delta_sharing python connector with version 1.1 or higher. Or ask your provider to disable DeletionVectors with\n (`ALTER TABLE <table_name> SET TBLPROPERTIES (delta.enableDeletionVectors=false)`),\n rewrite it without Deletion Vectors (`REORG TABLE <table_name> APPLY(PURGE)`)."
+        }
+      }
+    },
+    {
+      "name": "get_table_metadata_delta:dv_cm_table",
+      "request": {
+        "method": "GET",
+        "path": "/api/2.0/opensharing/metastores/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/shares/agent_hub/schemas/core/tables/dv_cm_table/metadata",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN",
+          "delta-sharing-capabilities": "responseformat=delta;readerfeatures=deletionvectors,columnmapping,timestampntz,v2checkpoint,domainmetadata,incommittimestamp,vacuumprotocolcheck,catalogmanaged,rowtracking"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/x-ndjson; charset=utf-8",
+          "date": "Sun, 13 Dec 2026 20:36:11 GMT",
+          "delta-sharing-capabilities": "readerfeatures=deletionVectors,columnMapping;responseformat=delta",
+          "delta-table-version": "14",
+          "server": "databricks",
+          "server-timing": "request_id;dur=0;desc=\"315e3853-8cbe-488e-a887-31f8a4b24c3b\", client_protocol;dur=0;desc=\"HTTP/2\"",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "x-content-type-options": "nosniff",
+          "x-request-id": "315e3853-8cbe-488e-a887-31f8a4b24c3b"
+        },
+        "body": "{\"protocol\":{\"deltaProtocol\":{\"minReaderVersion\":3,\"minWriterVersion\":7,\"readerFeatures\":[\"deletionVectors\",\"columnMapping\"],\"writerFeatures\":[\"deletionVectors\",\"domainMetadata\",\"rowTracking\",\"invariants\",\"checkpointProtection\",\"changeDataFeed\",\"appendOnly\",\"columnMapping\",\"clustering\"]}}}\n{\"metaData\":{\"size\":2923,\"numFiles\":1,\"deltaMetadata\":{\"id\":\"796297e1-363b-40a2-993e-c067cfac5b6b\",\"format\":{\"provider\":\"parquet\",\"options\":{}},\"schemaString\":\"{\\\"type\\\":\\\"struct\\\",\\\"fields\\\":[{\\\"name\\\":\\\"id\\\",\\\"type\\\":\\\"integer\\\",\\\"nullable\\\":true,\\\"metadata\\\":{\\\"delta.columnMapping.id\\\":1,\\\"delta.columnMapping.physicalName\\\":\\\"col-030ad0f5-8267-4ac6-a43b-58c7c9b3d66f\\\"}},{\\\"name\\\":\\\"model_name\\\",\\\"type\\\":\\\"string\\\",\\\"nullable\\\":true,\\\"metadata\\\":{\\\"delta.columnMapping.id\\\":2,\\\"delta.columnMapping.physicalName\\\":\\\"col-c9e2712b-5f31-4f6c-94ea-018b2bd9434b\\\"}},{\\\"name\\\":\\\"eval_score\\\",\\\"type\\\":\\\"double\\\",\\\"nullable\\\":true,\\\"metadata\\\":{\\\"delta.columnMapping.id\\\":3,\\\"delta.columnMapping.physicalName\\\":\\\"col-86d194d9-c1ed-4b2e-bbf5-5460358b1046\\\"}}]}\",\"partitionColumns\":[],\"configuration\":{\"delta.parquet.compression.codec\":\"zstd\",\"delta.enableChangeDataFeed\":\"true\",\"delta.enableDeletionVectors\":\"true\",\"delta.checkpoint.writeStatsAsStruct\":\"true\",\"delta.requireCheckpointProtectionBeforeVersion\":\"9\",\"delta.parquet.format.version\":\"2.12.0\",\"delta.enableRowTracking\":\"true\",\"delta.checkpoint.writeStatsAsJson\":\"false\",\"delta.columnMapping.mode\":\"name\",\"delta.columnMapping.maxColumnId\":\"3\",\"delta.rowTracking.materializedRowCommitVersionColumnName\":\"_row-commit-version-col-ec74685d-6fa5-4eeb-ab85-8e9e5899ceaf\",\"delta.rowTracking.materializedRowIdColumnName\":\"_row-id-col-e8b5169d-18cc-4c63-aa5d-40cfbd1b99aa\"},\"createdTime\":1797194032789},\"location\":\"r2://databricks-explorer@REDACTED_R2_ACCOUNT.r2.cloudflarestorage.com/opensharing/__unitystorage/catalogs/2f60d929-7243-49f2-b725-ec6c1e0804f9/tables/ca17c834-970d-4e81-a186-346752b12fdd\",\"accessModes\":[\"url\",\"dir\"]}}\n"
+      }
+    },
+    {
+      "name": "query_table:dv_cm_table",
+      "request": {
+        "method": "POST",
+        "path": "/api/2.0/opensharing/metastores/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/shares/agent_hub/schemas/core/tables/dv_cm_table/query",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN",
+          "delta-sharing-capabilities": "responseformat=parquet"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "1600",
+          "content-type": "application/octet-stream",
+          "date": "Sun, 13 Dec 2026 20:36:12 GMT",
+          "server": "databricks",
+          "server-timing": "request_id;dur=0;desc=\"566cf188-dcba-41f7-9d91-1ed283c3369f\", client_protocol;dur=0;desc=\"HTTP/2\"",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "x-content-type-options": "nosniff",
+          "x-request-id": "566cf188-dcba-41f7-9d91-1ed283c3369f"
+        },
+        "body": {
+          "details": [
+            {
+              "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+              "domain": "data-sharing.databricks.com",
+              "metadata": {
+                "dsError": "DS_UNSUPPORTED_DELTA_TABLE_FEATURES",
+                "historySharingStatusStr": " historyShared:true, startVersion: 0.",
+                "optionStr": "For DeletionVectors, use DBR with version 14.1(14.2 for CDF and streaming) or higher, or delta-sharing-spark with version 3.1 or higher, and set option (\"responseFormat\", \"delta\") to query the table. Or use delta_sharing python connector with version 1.1 or higher. Or ask your provider to disable DeletionVectors with\n (`ALTER TABLE <table_name> SET TBLPROPERTIES (delta.enableDeletionVectors=false)`),\n rewrite it without Deletion Vectors (`REORG TABLE <table_name> APPLY(PURGE)`).",
+                "tableFeatures": "delta.enableDeletionVectors, delta.columnMapping.mode",
+                "versionStr": " version: 14."
+              },
+              "reason": "DS_UNSUPPORTED_DELTA_TABLE_FEATURES"
+            }
+          ],
+          "error_code": "INVALID_PARAMETER_VALUE",
+          "message": "DS_UNSUPPORTED_DELTA_TABLE_FEATURES: Table features delta.enableDeletionVectors, delta.columnMapping.mode are found in table version: 14. historyShared:true, startVersion: 0. For DeletionVectors, use DBR with version 14.1(14.2 for CDF and streaming) or higher, or delta-sharing-spark with version 3.1 or higher, and set option (\"responseFormat\", \"delta\") to query the table. Or use delta_sharing python connector with version 1.1 or higher. Or ask your provider to disable DeletionVectors with\n (`ALTER TABLE <table_name> SET TBLPROPERTIES (delta.enableDeletionVectors=false)`),\n rewrite it without Deletion Vectors (`REORG TABLE <table_name> APPLY(PURGE)`)."
+        }
+      }
+    },
+    {
+      "name": "query_table_delta:dv_cm_table",
+      "request": {
+        "method": "POST",
+        "path": "/api/2.0/opensharing/metastores/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/shares/agent_hub/schemas/core/tables/dv_cm_table/query",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN",
+          "delta-sharing-capabilities": "responseformat=delta;readerfeatures=deletionvectors,columnmapping,timestampntz,v2checkpoint,domainmetadata,incommittimestamp,vacuumprotocolcheck,catalogmanaged,rowtracking"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/x-ndjson; charset=utf-8",
+          "date": "Sun, 13 Dec 2026 20:36:13 GMT",
+          "delta-sharing-capabilities": "readerfeatures=deletionVectors,columnMapping;responseformat=delta",
+          "delta-table-version": "14",
+          "server": "databricks",
+          "server-timing": "request_id;dur=0;desc=\"2913501d-1d0c-4c56-b7ef-f04750490ba5\", client_protocol;dur=0;desc=\"HTTP/2\"",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "x-content-type-options": "nosniff",
+          "x-request-id": "2913501d-1d0c-4c56-b7ef-f04750490ba5"
+        },
+        "body": "{\"protocol\":{\"deltaProtocol\":{\"minReaderVersion\":3,\"minWriterVersion\":7,\"readerFeatures\":[\"deletionVectors\",\"columnMapping\"],\"writerFeatures\":[\"deletionVectors\",\"domainMetadata\",\"rowTracking\",\"invariants\",\"checkpointProtection\",\"changeDataFeed\",\"appendOnly\",\"columnMapping\",\"clustering\"]}}}\n{\"metaData\":{\"size\":2923,\"numFiles\":1,\"deltaMetadata\":{\"id\":\"796297e1-363b-40a2-993e-c067cfac5b6b\",\"format\":{\"provider\":\"parquet\",\"options\":{}},\"schemaString\":\"{\\\"type\\\":\\\"struct\\\",\\\"fields\\\":[{\\\"name\\\":\\\"id\\\",\\\"type\\\":\\\"integer\\\",\\\"nullable\\\":true,\\\"metadata\\\":{\\\"delta.columnMapping.id\\\":1,\\\"delta.columnMapping.physicalName\\\":\\\"col-030ad0f5-8267-4ac6-a43b-58c7c9b3d66f\\\"}},{\\\"name\\\":\\\"model_name\\\",\\\"type\\\":\\\"string\\\",\\\"nullable\\\":true,\\\"metadata\\\":{\\\"delta.columnMapping.id\\\":2,\\\"delta.columnMapping.physicalName\\\":\\\"col-c9e2712b-5f31-4f6c-94ea-018b2bd9434b\\\"}},{\\\"name\\\":\\\"eval_score\\\",\\\"type\\\":\\\"double\\\",\\\"nullable\\\":true,\\\"metadata\\\":{\\\"delta.columnMapping.id\\\":3,\\\"delta.columnMapping.physicalName\\\":\\\"col-86d194d9-c1ed-4b2e-bbf5-5460358b1046\\\"}}]}\",\"partitionColumns\":[],\"configuration\":{\"delta.parquet.compression.codec\":\"zstd\",\"delta.enableChangeDataFeed\":\"true\",\"delta.enableDeletionVectors\":\"true\",\"delta.checkpoint.writeStatsAsStruct\":\"true\",\"delta.requireCheckpointProtectionBeforeVersion\":\"9\",\"delta.parquet.format.version\":\"2.12.0\",\"delta.enableRowTracking\":\"true\",\"delta.checkpoint.writeStatsAsJson\":\"false\",\"delta.columnMapping.mode\":\"name\",\"delta.columnMapping.maxColumnId\":\"3\",\"delta.rowTracking.materializedRowCommitVersionColumnName\":\"_row-commit-version-col-ec74685d-6fa5-4eeb-ab85-8e9e5899ceaf\",\"delta.rowTracking.materializedRowIdColumnName\":\"_row-id-col-e8b5169d-18cc-4c63-aa5d-40cfbd1b99aa\"},\"createdTime\":1797194032789},\"location\":\"r2://databricks-explorer@REDACTED_R2_ACCOUNT.r2.cloudflarestorage.com/opensharing/__unitystorage/catalogs/2f60d929-7243-49f2-b725-ec6c1e0804f9/tables/ca17c834-970d-4e81-a186-346752b12fdd\",\"accessModes\":[\"url\",\"dir\"]}}\n{\"file\":{\"id\":\"7668b02ac4de2378e74f971c5c0f6d877c1ad87c7e09dd789491befc400704dc\",\"expirationTimestamp\":1797197773019,\"deltaSingleAction\":{\"add\":{\"path\":\"https://databricks-explorer.REDACTED_R2_ACCOUNT.r2.cloudflarestorage.com/opensharing/__unitystorage/catalogs/2f60d929-7243-49f2-b725-ec6c1e0804f9/tables/ca17c834-970d-4e81-a186-346752b12fdd/F7/part-00000-001925bf-8a06-4375-ae49-27361c226022.c000.zstd.parquet?X-Amz-Security-Token=REDACTED_SIGNATURE&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261213T203614Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3599&X-Amz-Credential=REDACTED_SIGNATURE&X-Amz-Signature=REDACTED_SIGNATURE\",\"partitionValues\":{},\"size\":2923,\"modificationTime\":1797194093000,\"dataChange\":false,\"stats\":\"{\\\"numRecords\\\":2,\\\"minValues\\\":{\\\"col-030ad0f5-8267-4ac6-a43b-58c7c9b3d66f\\\":1,\\\"col-c9e2712b-5f31-4f6c-94ea-018b2bd9434b\\\":\\\"alpha\\\",\\\"col-86d194d9-c1ed-4b2e-bbf5-5460358b1046\\\":0.81},\\\"maxValues\\\":{\\\"col-030ad0f5-8267-4ac6-a43b-58c7c9b3d66f\\\":3,\\\"col-c9e2712b-5f31-4f6c-94ea-018b2bd9434b\\\":\\\"gamma\\\",\\\"col-86d194d9-c1ed-4b2e-bbf5-5460358b1046\\\":0.95},\\\"nullCount\\\":{\\\"col-030ad0f5-8267-4ac6-a43b-58c7c9b3d66f\\\":0,\\\"col-c9e2712b-5f31-4f6c-94ea-018b2bd9434b\\\":0,\\\"col-86d194d9-c1ed-4b2e-bbf5-5460358b1046\\\":0},\\\"tightBounds\\\":true}\",\"tags\":{},\"baseRowId\":7,\"defaultRowCommitVersion\":14}},\"url\":\"https://databricks-explorer.REDACTED_R2_ACCOUNT.r2.cloudflarestorage.com/opensharing/__unitystorage/catalogs/2f60d929-7243-49f2-b725-ec6c1e0804f9/tables/ca17c834-970d-4e81-a186-346752b12fdd/F7/part-00000-001925bf-8a06-4375-ae49-27361c226022.c000.zstd.parquet?X-Amz-Security-Token=REDACTED_SIGNATURE&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261213T203614Z&X-Amz-SignedHeaders=host&X-Amz-Expires=3599&X-Amz-Credential=REDACTED_SIGNATURE&X-Amz-Signature=REDACTED_SIGNATURE\"}}\n"
+      }
+    },
+    {
+      "name": "query_table_changes:dv_cm_table",
+      "request": {
+        "method": "GET",
+        "path": "/api/2.0/opensharing/metastores/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/shares/agent_hub/schemas/core/tables/dv_cm_table/changes",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN",
+          "delta-sharing-capabilities": "responseformat=delta;readerfeatures=deletionvectors,columnmapping,timestampntz,v2checkpoint,domainmetadata,incommittimestamp,vacuumprotocolcheck,catalogmanaged,rowtracking"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "848",
+          "content-type": "application/octet-stream",
+          "date": "Sun, 13 Dec 2026 20:36:20 GMT",
+          "server": "databricks",
+          "server-timing": "request_id;dur=0;desc=\"b57ee255-8beb-4686-a799-6a90bd726d93\", client_protocol;dur=0;desc=\"HTTP/2\"",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "x-content-type-options": "nosniff",
+          "x-request-id": "b57ee255-8beb-4686-a799-6a90bd726d93"
+        },
+        "body": {
+          "details": [
+            {
+              "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+              "domain": "data-sharing.databricks.com",
+              "metadata": {
+                "dsError": "DS_UNSUPPORTED_DELTA_TABLE_FEATURES",
+                "historySharingStatusStr": " historyShared:true, startVersion: 0.",
+                "optionStr": "Please refer to https://docs.databricks.com/en/delta-sharing/index.html#delta-lake-feature-support-matrix for latest Delta feature support.",
+                "tableFeatures": "v2checkpoint, catalogmanaged",
+                "versionStr": " version: 0."
+              },
+              "reason": "DS_UNSUPPORTED_DELTA_TABLE_FEATURES"
+            }
+          ],
+          "error_code": "INVALID_PARAMETER_VALUE",
+          "message": "DS_UNSUPPORTED_DELTA_TABLE_FEATURES: Table features v2checkpoint, catalogmanaged are found in table version: 0. historyShared:true, startVersion: 0. Please refer to https://docs.databricks.com/en/delta-sharing/index.html#delta-lake-feature-support-matrix for latest Delta feature support."
+        }
+      }
+    },
+    {
+      "name": "vend_table_credentials:dv_cm_table",
+      "request": {
+        "method": "POST",
+        "path": "/api/2.0/opensharing/metastores/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/shares/agent_hub/schemas/core/tables/dv_cm_table/temporary-table-credentials",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN"
+        },
+        "body": {
+          "accessModes": [
+            "dir"
+          ]
+        }
+      },
+      "response": {
+        "status": 501,
+        "headers": {
+          "content-length": "424",
+          "content-type": "application/json",
+          "date": "Sun, 13 Dec 2026 20:36:20 GMT",
+          "server": "databricks",
+          "server-timing": "request_id;dur=0;desc=\"732b2ff8-07df-467e-a6c3-88513b1246b3\", client_protocol;dur=0;desc=\"HTTP/2\"",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "vary": "Accept-Encoding",
+          "x-content-type-options": "nosniff",
+          "x-request-id": "732b2ff8-07df-467e-a6c3-88513b1246b3"
+        },
+        "body": {
+          "details": [
+            {
+              "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+              "domain": "data-sharing.databricks.com",
+              "metadata": {
+                "dsError": "DS_UNSUPPORTED_OPERATION",
+                "message": "Unsupported temporary credential type from Unity Catalog: R2TempCredentials"
+              },
+              "reason": "DS_UNSUPPORTED_OPERATION"
+            }
+          ],
+          "error_code": "NOT_IMPLEMENTED",
+          "message": "DS_UNSUPPORTED_OPERATION: Unsupported temporary credential type from Unity Catalog: R2TempCredentials"
+        }
+      }
+    },
+    {
+      "name": "get_table_version:default_modern_table",
+      "request": {
+        "method": "GET",
+        "path": "/api/2.0/opensharing/metastores/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/shares/agent_hub/schemas/core/tables/default_modern_table/version",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "848",
+          "content-type": "application/octet-stream",
+          "date": "Sun, 13 Dec 2026 20:36:22 GMT",
+          "server": "databricks",
+          "server-timing": "request_id;dur=0;desc=\"e5581468-9035-4622-99a4-95e89cb01c92\", client_protocol;dur=0;desc=\"HTTP/2\"",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "x-content-type-options": "nosniff",
+          "x-request-id": "e5581468-9035-4622-99a4-95e89cb01c92"
+        },
+        "body": {
+          "details": [
+            {
+              "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+              "domain": "data-sharing.databricks.com",
+              "metadata": {
+                "dsError": "DS_UNSUPPORTED_DELTA_TABLE_FEATURES",
+                "historySharingStatusStr": " historyShared:true, startVersion: 0.",
+                "optionStr": "Please refer to https://docs.databricks.com/en/delta-sharing/index.html#delta-lake-feature-support-matrix for latest Delta feature support.",
+                "tableFeatures": "v2checkpoint, catalogmanaged",
+                "versionStr": " version: 5."
+              },
+              "reason": "DS_UNSUPPORTED_DELTA_TABLE_FEATURES"
+            }
+          ],
+          "error_code": "INVALID_PARAMETER_VALUE",
+          "message": "DS_UNSUPPORTED_DELTA_TABLE_FEATURES: Table features v2checkpoint, catalogmanaged are found in table version: 5. historyShared:true, startVersion: 0. Please refer to https://docs.databricks.com/en/delta-sharing/index.html#delta-lake-feature-support-matrix for latest Delta feature support."
+        }
+      }
+    },
+    {
+      "name": "get_table_metadata:default_modern_table",
+      "request": {
+        "method": "GET",
+        "path": "/api/2.0/opensharing/metastores/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/shares/agent_hub/schemas/core/tables/default_modern_table/metadata",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN",
+          "delta-sharing-capabilities": "responseformat=parquet"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "1598",
+          "content-type": "application/octet-stream",
+          "date": "Sun, 13 Dec 2026 20:36:23 GMT",
+          "server": "databricks",
+          "server-timing": "request_id;dur=0;desc=\"37e12516-192d-4081-9098-5c20a1576af1\", client_protocol;dur=0;desc=\"HTTP/2\"",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "x-content-type-options": "nosniff",
+          "x-request-id": "37e12516-192d-4081-9098-5c20a1576af1"
+        },
+        "body": {
+          "details": [
+            {
+              "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+              "domain": "data-sharing.databricks.com",
+              "metadata": {
+                "dsError": "DS_UNSUPPORTED_DELTA_TABLE_FEATURES",
+                "historySharingStatusStr": " historyShared:true, startVersion: 0.",
+                "optionStr": "For DeletionVectors, use DBR with version 14.1(14.2 for CDF and streaming) or higher, or delta-sharing-spark with version 3.1 or higher, and set option (\"responseFormat\", \"delta\") to query the table. Or use delta_sharing python connector with version 1.1 or higher. Or ask your provider to disable DeletionVectors with\n (`ALTER TABLE <table_name> SET TBLPROPERTIES (delta.enableDeletionVectors=false)`),\n rewrite it without Deletion Vectors (`REORG TABLE <table_name> APPLY(PURGE)`).",
+                "tableFeatures": "delta.enableDeletionVectors, delta.columnMapping.mode",
+                "versionStr": " version: 5."
+              },
+              "reason": "DS_UNSUPPORTED_DELTA_TABLE_FEATURES"
+            }
+          ],
+          "error_code": "INVALID_PARAMETER_VALUE",
+          "message": "DS_UNSUPPORTED_DELTA_TABLE_FEATURES: Table features delta.enableDeletionVectors, delta.columnMapping.mode are found in table version: 5. historyShared:true, startVersion: 0. For DeletionVectors, use DBR with version 14.1(14.2 for CDF and streaming) or higher, or delta-sharing-spark with version 3.1 or higher, and set option (\"responseFormat\", \"delta\") to query the table. Or use delta_sharing python connector with version 1.1 or higher. Or ask your provider to disable DeletionVectors with\n (`ALTER TABLE <table_name> SET TBLPROPERTIES (delta.enableDeletionVectors=false)`),\n rewrite it without Deletion Vectors (`REORG TABLE <table_name> APPLY(PURGE)`)."
+        }
+      }
+    },
+    {
+      "name": "get_table_metadata_delta:default_modern_table",
+      "request": {
+        "method": "GET",
+        "path": "/api/2.0/opensharing/metastores/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/shares/agent_hub/schemas/core/tables/default_modern_table/metadata",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN",
+          "delta-sharing-capabilities": "responseformat=delta;readerfeatures=deletionvectors,columnmapping,timestampntz,v2checkpoint,domainmetadata,incommittimestamp,vacuumprotocolcheck,catalogmanaged,rowtracking"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "848",
+          "content-type": "application/octet-stream",
+          "date": "Sun, 13 Dec 2026 20:36:24 GMT",
+          "server": "databricks",
+          "server-timing": "request_id;dur=0;desc=\"3e90eacc-86bc-4456-aee9-8747fa321749\", client_protocol;dur=0;desc=\"HTTP/2\"",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "x-content-type-options": "nosniff",
+          "x-request-id": "3e90eacc-86bc-4456-aee9-8747fa321749"
+        },
+        "body": {
+          "details": [
+            {
+              "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+              "domain": "data-sharing.databricks.com",
+              "metadata": {
+                "dsError": "DS_UNSUPPORTED_DELTA_TABLE_FEATURES",
+                "historySharingStatusStr": " historyShared:true, startVersion: 0.",
+                "optionStr": "Please refer to https://docs.databricks.com/en/delta-sharing/index.html#delta-lake-feature-support-matrix for latest Delta feature support.",
+                "tableFeatures": "v2checkpoint, catalogmanaged",
+                "versionStr": " version: 5."
+              },
+              "reason": "DS_UNSUPPORTED_DELTA_TABLE_FEATURES"
+            }
+          ],
+          "error_code": "INVALID_PARAMETER_VALUE",
+          "message": "DS_UNSUPPORTED_DELTA_TABLE_FEATURES: Table features v2checkpoint, catalogmanaged are found in table version: 5. historyShared:true, startVersion: 0. Please refer to https://docs.databricks.com/en/delta-sharing/index.html#delta-lake-feature-support-matrix for latest Delta feature support."
+        }
+      }
+    },
+    {
+      "name": "query_table:default_modern_table",
+      "request": {
+        "method": "POST",
+        "path": "/api/2.0/opensharing/metastores/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/shares/agent_hub/schemas/core/tables/default_modern_table/query",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN",
+          "delta-sharing-capabilities": "responseformat=parquet"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "1598",
+          "content-type": "application/octet-stream",
+          "date": "Sun, 13 Dec 2026 20:36:26 GMT",
+          "server": "databricks",
+          "server-timing": "request_id;dur=0;desc=\"3ce43bed-7612-4d8f-a505-693131d92f69\", client_protocol;dur=0;desc=\"HTTP/2\"",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "x-content-type-options": "nosniff",
+          "x-request-id": "3ce43bed-7612-4d8f-a505-693131d92f69"
+        },
+        "body": {
+          "details": [
+            {
+              "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+              "domain": "data-sharing.databricks.com",
+              "metadata": {
+                "dsError": "DS_UNSUPPORTED_DELTA_TABLE_FEATURES",
+                "historySharingStatusStr": " historyShared:true, startVersion: 0.",
+                "optionStr": "For DeletionVectors, use DBR with version 14.1(14.2 for CDF and streaming) or higher, or delta-sharing-spark with version 3.1 or higher, and set option (\"responseFormat\", \"delta\") to query the table. Or use delta_sharing python connector with version 1.1 or higher. Or ask your provider to disable DeletionVectors with\n (`ALTER TABLE <table_name> SET TBLPROPERTIES (delta.enableDeletionVectors=false)`),\n rewrite it without Deletion Vectors (`REORG TABLE <table_name> APPLY(PURGE)`).",
+                "tableFeatures": "delta.enableDeletionVectors, delta.columnMapping.mode",
+                "versionStr": " version: 5."
+              },
+              "reason": "DS_UNSUPPORTED_DELTA_TABLE_FEATURES"
+            }
+          ],
+          "error_code": "INVALID_PARAMETER_VALUE",
+          "message": "DS_UNSUPPORTED_DELTA_TABLE_FEATURES: Table features delta.enableDeletionVectors, delta.columnMapping.mode are found in table version: 5. historyShared:true, startVersion: 0. For DeletionVectors, use DBR with version 14.1(14.2 for CDF and streaming) or higher, or delta-sharing-spark with version 3.1 or higher, and set option (\"responseFormat\", \"delta\") to query the table. Or use delta_sharing python connector with version 1.1 or higher. Or ask your provider to disable DeletionVectors with\n (`ALTER TABLE <table_name> SET TBLPROPERTIES (delta.enableDeletionVectors=false)`),\n rewrite it without Deletion Vectors (`REORG TABLE <table_name> APPLY(PURGE)`)."
+        }
+      }
+    },
+    {
+      "name": "query_table_delta:default_modern_table",
+      "request": {
+        "method": "POST",
+        "path": "/api/2.0/opensharing/metastores/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/shares/agent_hub/schemas/core/tables/default_modern_table/query",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN",
+          "delta-sharing-capabilities": "responseformat=delta;readerfeatures=deletionvectors,columnmapping,timestampntz,v2checkpoint,domainmetadata,incommittimestamp,vacuumprotocolcheck,catalogmanaged,rowtracking"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "848",
+          "content-type": "application/octet-stream",
+          "date": "Sun, 13 Dec 2026 20:36:27 GMT",
+          "server": "databricks",
+          "server-timing": "request_id;dur=0;desc=\"3edc7deb-73bb-42b0-9fda-217e31c46a8f\", client_protocol;dur=0;desc=\"HTTP/2\"",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "x-content-type-options": "nosniff",
+          "x-request-id": "3edc7deb-73bb-42b0-9fda-217e31c46a8f"
+        },
+        "body": {
+          "details": [
+            {
+              "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+              "domain": "data-sharing.databricks.com",
+              "metadata": {
+                "dsError": "DS_UNSUPPORTED_DELTA_TABLE_FEATURES",
+                "historySharingStatusStr": " historyShared:true, startVersion: 0.",
+                "optionStr": "Please refer to https://docs.databricks.com/en/delta-sharing/index.html#delta-lake-feature-support-matrix for latest Delta feature support.",
+                "tableFeatures": "v2checkpoint, catalogmanaged",
+                "versionStr": " version: 5."
+              },
+              "reason": "DS_UNSUPPORTED_DELTA_TABLE_FEATURES"
+            }
+          ],
+          "error_code": "INVALID_PARAMETER_VALUE",
+          "message": "DS_UNSUPPORTED_DELTA_TABLE_FEATURES: Table features v2checkpoint, catalogmanaged are found in table version: 5. historyShared:true, startVersion: 0. Please refer to https://docs.databricks.com/en/delta-sharing/index.html#delta-lake-feature-support-matrix for latest Delta feature support."
+        }
+      }
+    },
+    {
+      "name": "query_table_changes:default_modern_table",
+      "request": {
+        "method": "GET",
+        "path": "/api/2.0/opensharing/metastores/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/shares/agent_hub/schemas/core/tables/default_modern_table/changes",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN",
+          "delta-sharing-capabilities": "responseformat=delta;readerfeatures=deletionvectors,columnmapping,timestampntz,v2checkpoint,domainmetadata,incommittimestamp,vacuumprotocolcheck,catalogmanaged,rowtracking"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "content-length": "848",
+          "content-type": "application/octet-stream",
+          "date": "Sun, 13 Dec 2026 20:36:31 GMT",
+          "server": "databricks",
+          "server-timing": "request_id;dur=0;desc=\"64b1b09d-0617-49b3-97d6-06fb5f270511\", client_protocol;dur=0;desc=\"HTTP/2\"",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "x-content-type-options": "nosniff",
+          "x-request-id": "64b1b09d-0617-49b3-97d6-06fb5f270511"
+        },
+        "body": {
+          "details": [
+            {
+              "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+              "domain": "data-sharing.databricks.com",
+              "metadata": {
+                "dsError": "DS_UNSUPPORTED_DELTA_TABLE_FEATURES",
+                "historySharingStatusStr": " historyShared:true, startVersion: 0.",
+                "optionStr": "Please refer to https://docs.databricks.com/en/delta-sharing/index.html#delta-lake-feature-support-matrix for latest Delta feature support.",
+                "tableFeatures": "v2checkpoint, catalogmanaged",
+                "versionStr": " version: 0."
+              },
+              "reason": "DS_UNSUPPORTED_DELTA_TABLE_FEATURES"
+            }
+          ],
+          "error_code": "INVALID_PARAMETER_VALUE",
+          "message": "DS_UNSUPPORTED_DELTA_TABLE_FEATURES: Table features v2checkpoint, catalogmanaged are found in table version: 0. historyShared:true, startVersion: 0. Please refer to https://docs.databricks.com/en/delta-sharing/index.html#delta-lake-feature-support-matrix for latest Delta feature support."
+        }
+      }
+    },
+    {
+      "name": "vend_table_credentials:default_modern_table",
+      "request": {
+        "method": "POST",
+        "path": "/api/2.0/opensharing/metastores/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/shares/agent_hub/schemas/core/tables/default_modern_table/temporary-table-credentials",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN"
+        },
+        "body": {
+          "accessModes": [
+            "dir"
+          ]
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "117",
+          "content-type": "application/json",
+          "date": "Sun, 13 Dec 2026 20:36:31 GMT",
+          "server": "databricks",
+          "server-timing": "request_id;dur=0;desc=\"bf57bb60-b490-41ec-a9aa-ef967ea23e00\", client_protocol;dur=0;desc=\"HTTP/2\"",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "vary": "Accept-Encoding",
+          "x-content-type-options": "nosniff",
+          "x-request-id": "bf57bb60-b490-41ec-a9aa-ef967ea23e00"
+        },
+        "body": {
+          "error_code": "RESOURCE_DOES_NOT_EXIST",
+          "message": "Shared Table agent_hub.core.default_modern_table does not exist."
+        }
+      }
+    },
+    {
+      "name": "list_volumes",
+      "request": {
+        "method": "GET",
+        "path": "/api/2.0/opensharing/metastores/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/shares/agent_hub/schemas/core/volumes",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "content-length": "2",
+          "content-type": "application/json",
+          "date": "Sun, 13 Dec 2026 20:36:31 GMT",
+          "server": "databricks",
+          "server-timing": "request_id;dur=0;desc=\"b5fb359a-2e10-42bc-988d-b14661102b48\", client_protocol;dur=0;desc=\"HTTP/2\"",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "x-content-type-options": "nosniff",
+          "x-request-id": "b5fb359a-2e10-42bc-988d-b14661102b48"
+        },
+        "body": {}
+      }
+    },
+    {
+      "name": "list_models",
+      "request": {
+        "method": "GET",
+        "path": "/api/2.0/opensharing/metastores/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/shares/agent_hub/schemas/core/models",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "305",
+          "content-type": "application/json; charset=utf-8",
+          "date": "Sun, 13 Dec 2026 20:36:31 GMT",
+          "server": "databricks",
+          "server-timing": "request_id;dur=0;desc=\"8d97d656-5824-48c6-83c7-be7ac1e67060\", client_protocol;dur=0;desc=\"HTTP/2\"",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "vary": "Accept-Encoding",
+          "x-content-type-options": "nosniff",
+          "x-request-id": "8d97d656-5824-48c6-83c7-be7ac1e67060"
+        },
+        "body": {
+          "details": [
+            {
+              "@type": "type.googleapis.com/google.rpc.RequestInfo",
+              "request_id": "8d97d656-5824-48c6-83c7-be7ac1e67060",
+              "serving_data": ""
+            }
+          ],
+          "error_code": "ENDPOINT_NOT_FOUND",
+          "message": "No API found for 'GET /opensharing/metastores/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/shares/agent_hub/schemas/core/models'"
+        }
+      }
+    },
+    {
+      "name": "list_skills",
+      "request": {
+        "method": "GET",
+        "path": "/api/2.0/opensharing/metastores/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/shares/agent_hub/schemas/core/skills",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "501",
+          "content-type": "application/json",
+          "date": "Sun, 13 Dec 2026 20:36:31 GMT",
+          "server": "databricks",
+          "server-timing": "request_id;dur=0;desc=\"348c6240-9660-453b-8d23-ef6ec2101355\", client_protocol;dur=0;desc=\"HTTP/2\"",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "vary": "Accept-Encoding",
+          "x-content-type-options": "nosniff",
+          "x-request-id": "348c6240-9660-453b-8d23-ef6ec2101355"
+        },
+        "body": {
+          "details": [
+            {
+              "@type": "type.googleapis.com/google.rpc.ErrorInfo",
+              "domain": "unity-catalog.databricks.com",
+              "metadata": {
+                "databricks.com/message_template": "No metastore assigned for the current workspace.",
+                "databricks.com/sql_state": "42704"
+              },
+              "reason": "METASTORE_DOES_NOT_EXIST"
+            },
+            {
+              "@type": "type.googleapis.com/google.rpc.RequestInfo",
+              "request_id": "348c6240-9660-453b-8d23-ef6ec2101355",
+              "serving_data": ""
+            }
+          ],
+          "error_code": "METASTORE_DOES_NOT_EXIST",
+          "message": "No metastore assigned for the current workspace."
+        }
+      }
+    },
+    {
+      "name": "error_401",
+      "request": {
+        "method": "GET",
+        "path": "/api/2.0/opensharing/metastores/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/shares",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "content-length": "200",
+          "content-type": "application/json",
+          "date": "Sun, 13 Dec 2026 20:36:31 GMT",
+          "server": "databricks",
+          "server-timing": "request_id;dur=0;desc=\"f5c5a5a6-25b3-4792-a860-5f52aafe39e7\", client_protocol;dur=0;desc=\"HTTP/2\"",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "vary": "Accept-Encoding",
+          "x-content-type-options": "nosniff",
+          "x-request-id": "f5c5a5a6-25b3-4792-a860-5f52aafe39e7"
+        },
+        "body": {
+          "details": [
+            {
+              "@type": "type.googleapis.com/google.rpc.RequestInfo",
+              "request_id": "f5c5a5a6-25b3-4792-a860-5f52aafe39e7",
+              "serving_data": ""
+            }
+          ],
+          "error_code": "CUSTOMER_UNAUTHORIZED",
+          "message": "Unauthorized"
+        }
+      }
+    },
+    {
+      "name": "error_404",
+      "request": {
+        "method": "GET",
+        "path": "/api/2.0/opensharing/metastores/79eae0a2-15aa-4d4d-a30c-a61f5738dc81/shares/__opensharing_nonexistent_probe__",
+        "headers": {
+          "authorization": "Bearer REDACTED_BEARER_TOKEN"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "content-length": "244",
+          "content-type": "application/json",
+          "date": "Sun, 13 Dec 2026 20:36:32 GMT",
+          "server": "databricks",
+          "server-timing": "request_id;dur=0;desc=\"fbd602e4-a887-439b-9dff-796d0e1aff29\", client_protocol;dur=0;desc=\"HTTP/2\"",
+          "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+          "vary": "Accept-Encoding",
+          "x-content-type-options": "nosniff",
+          "x-request-id": "fbd602e4-a887-439b-9dff-796d0e1aff29"
+        },
+        "body": {
+          "details": [
+            {
+              "@type": "type.googleapis.com/google.rpc.RequestInfo",
+              "request_id": "fbd602e4-a887-439b-9dff-796d0e1aff29",
+              "serving_data": ""
+            }
+          ],
+          "error_code": "SHARE_DOES_NOT_EXIST",
+          "message": "Share '__opensharing_nonexistent_probe__' does not exist."
+        }
+      }
+    }
+  ]
+}

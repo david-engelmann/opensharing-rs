@@ -1,0 +1,36 @@
+[package]
+name = "opensharing-server"
+description = "Self-hosted Axum OpenSharing v2 and Delta Sharing server backed by shares.toml ACLs and object_store"
+readme = "../../README.md"
+documentation = "https://docs.rs/opensharing-server"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+opensharing-proto = { version = "0.1.0", path = "../opensharing-proto" }
+axum.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+chrono.workspace = true
+sha2.workspace = true
+hmac.workspace = true
+subtle.workspace = true
+base64.workspace = true
+hex.workspace = true
+uuid.workspace = true
+object_store.workspace = true
+futures.workspace = true
+tracing.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+reqwest.workspace = true

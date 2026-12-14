@@ -1,0 +1,25 @@
+name: Bug Report
+description: Report a protocol, client, server, or CLI issue in opensharing-rs
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Clear description of the bug. Never paste `.share` tokens, keys, or signed URLs.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction Steps
+      placeholder: |
+        opensharing query --profile ... share.schema.table
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "opensharing-rs 0.1.0, Rust 1.xx, OS, provider (Databricks / self-hosted)"

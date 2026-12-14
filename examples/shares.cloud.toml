@@ -1,0 +1,74 @@
+# Example production cloud storage configuration for `opensharing-server`.
+# All credentials are referenced by environment variable name — never place secrets in TOML files.
+# Start with:
+#   opensharing serve --config examples/shares.cloud.toml --bind 0.0.0.0:8088
+
+[server]
+bind = "0.0.0.0:8088"
+prefix = "/api/2.0/sharing"
+signing_secret = "replace-with-strong-random-hmac-secret"
+credential_ttl_secs = 900
+
+# 1. AWS S3 backend
+[[storage_backends]]
+name = "aws-s3"
+kind = "s3"
+bucket = "analytics-prod-bucket"
+region = "us-west-2"
+access_key_id_env = "AWS_ACCESS_KEY_ID"
+secret_access_key_env = "AWS_SECRET_ACCESS_KEY"
+session_token_env = "AWS_SESSION_TOKEN"
+
+# 2. Cloudflare R2 backend
+[[storage_backends]]
+name = "cloudflare-r2"
+kind = "r2"
+bucket = "lakehouse-r2"
+region = "auto"
+endpoint = "https://<R2_ACCOUNT_ID>.r2.cloudflarestorage.com"
+access_key_id_env = "R2_ACCESS_KEY_ID"
+secret_access_key_env = "R2_SECRET_ACCESS_KEY"
+
+# 3. Self-hosted MinIO backend
+[[storage_backends]]
+name = "local-minio"
+kind = "minio"
+bucket = "dev-sharing"
+region = "us-east-1"
+endpoint = "http://127.0.0.1:9000"
+access_key_id_env = "MINIO_ROOT_USER"
+secret_access_key_env = "MINIO_ROOT_PASSWORD"
+allow_http = true
+
+[[recipients]]
+name = "analytics-consumer"
+bearer_token = "replace-with-recipient-bearer-token"
+allowed_shares = ["cloud_share"]
+
+[[shares]]
+name = "cloud_share"
+id = "aaaa1111-1111-4111-8111-111111111111"
+
+[[shares.schemas]]
+name = "prod"
+
+[[shares.schemas.tables]]
+name = "s3_events"
+format = "delta"
+storage_location = "s3://analytics-prod-bucket/opensharing/events/"
+version = 1
+schema_string = "{\"type\":\"struct\",\"fields\":[{\"name\":\"event_id\",\"type\":\"string\",\"nullable\":true,\"metadata\":{}},{\"name\":\"score\",\"type\":\"double\",\"nullable\":true,\"metadata\":{}}]}"
+configuration = { "delta.enableChangeDataFeed" = "true" }
+
+[[shares.schemas.tables]]
+name = "r2_benchmarks"
+format = "delta"
+storage_location = "r2://lakehouse-r2/opensharing/benchmarks/"
+version = 1
+schema_string = "{\"type\":\"struct\",\"fields\":[{\"name\":\"model\",\"type\":\"string\",\"nullable\":true,\"metadata\":{}},{\"name\":\"score\",\"type\":\"double\",\"nullable\":true,\"metadata\":{}}]}"
+
+[[shares.schemas.skills]]
+name = "minio-skill"
+description = "Governed AgentSkill served via MinIO S3 presigned/object_store URLs"
+storage_location = "s3a://dev-sharing/skills/minio-skill/"
+license = "MIT"
