@@ -90,10 +90,10 @@ Target cloud budget: ~\$35 (per `DATABRICKS_CAPTURE.md`).
 
 ---
 
-## 4. Milestone 3 — Release Engineering & Ecosystem (`[x] Verified Offline; Ready for Tagging`)
+## 4. Milestone 3 — Release Engineering & Ecosystem (`[x] Shipped v0.1.0`)
 
 - [x] Add `proptest` property tests for `validate_relative_path`, `AgentSkill::validate`, `parse_skill_frontmatter`, `parse_ndjson`, `paginate`, `vcr::scrub_text`, `decode_inline_dv`, `decode_external_dv_slice`, and `parse_column_mapping`.
 - [x] Implement `startingTimestamp` / `endingTimestamp`, `GET .../changes` (CDF), and `jsonPredicateHints` partition pruning for Delta/Parquet tables.
 - [x] Run `cargo audit` and `cargo deny check` with `deny.toml` and wire them into `.github/workflows/ci.yml`.
 - [x] Package crates (`cargo package --workspace --allow-dirty --no-verify`), add `Dockerfile`, and configure tag-triggered `.github/workflows/release.yml` with `rust-lang/crates-io-auth-action@v1` OIDC Trusted Publishing (`release` environment, dependency-ordered publish + fallback secret).
-- [ ] Push to GitHub, bootstrap initial `0.1.0` publish if crates don't exist yet on crates.io, and tag `v0.1.0` to publish release binaries and future OIDC Trusted Publishing releases.
+- [x] Push to GitHub, publish `0.1.0` crates on crates.io, configure OIDC Trusted Publishing (`release.yml`, environment `release`), tag `v0.1.0` with release binaries, and pass GitHub Actions CI + Release workflows.

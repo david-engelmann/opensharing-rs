@@ -69,6 +69,8 @@
 | Workflow Lint | `actionlint .github/workflows/ci.yml .github/workflows/release.yml` | **PASS** (`exit 0`, 0 issues) |
 | Panic / `unwrap()` Audit | `rg -n "todo!\(\|unimplemented!\(\|\.unwrap\(" crates/*/src/` | **PASS** (0 `todo!`/`unimplemented!`; every `.unwrap(` is inside `#[cfg(test)]`) |
 | Secret Leak Scan | `./scripts/check_secrets.sh` | **PASS** (`Secret-leak check passed`) |
+| GitHub Actions CI | Run `49190306875` on `main` (`Verify ubuntu/macos`, `MSRV 1.88`, `Supply Chain cargo-deny`) | **PASS** (`exit 0`, all 4 jobs succeeded) |
+| GitHub Release & OIDC | Run `49190309039` on tag `v0.1.0` (`Build` x4 targets, `Publish GitHub Release` 8 assets, `Publish to crates.io` OIDC) | **PASS** (`exit 0`, all 6 jobs succeeded; `crates.io` `0.1.0` published & Trusted Publishing verified) |
 
 ---
 
@@ -101,15 +103,10 @@ All live work used Databricks CLI profile `explorer`, Serverless SQL Warehouse `
 
 ---
 
-## 6. Things Only David Can Do
+## 6. Completed Release Setup & Optional Follow-Ups
 
-1. Review the uncommitted working tree (`git status --short`), commit, and push to GitHub.
-2. Tag `v0.1.0` (`git tag v0.1.0 && git push --tags`) when ready to trigger `.github/workflows/release.yml` binary builds.
-3. **CI/CD & `crates.io` Trusted Publishing Bootstrap:**
-   - GitHub `release` environment on `david-engelmann/opensharing-rs` was created via browser automation (host-verified on `github.com`).
-   - Verified on `crates.io` that none of `opensharing-proto`, `opensharing-server`, `opensharing-client`, or `opensharing-cli` are published yet, and `crates.io` requires a crate to exist before Trusted Publishing can be configured per crate (`/crates/<name>/settings`).
-   - Run the one-time initial `0.1.0` publish (`cargo publish` in dependency order with an API token, or set temporary `CARGO_REGISTRY_TOKEN` in the `release` environment), then attach GitHub Trusted Publishing (`release.yml`, environment `release`) on each crate's `crates.io` Settings page for all subsequent releases. (Note: `opensharing-rs` is a pure Rust workspace with no Python/PyPI package.)
-4. Optionally test live S3 STS / Azure SAS / GCS OAuth shares if credentials become available.
+1. **Completed & verified:** Committed, pushed `main` to `david-engelmann/opensharing-rs`, tagged `v0.1.0`, published all 8 release artifacts on GitHub Releases (`v0.1.0`), published all 4 workspace crates at `0.1.0` on `crates.io`, configured GitHub Actions OIDC Trusted Publishing (`release.yml`, environment `release`) on every crate, and verified green CI & Release runs (including `rust-lang/crates-io-auth-action@v1` token exchange). (Note: `opensharing-rs` is a pure Rust workspace with no Python/PyPI package.)
+2. **Optional follow-up:** Live testing against AWS S3 STS, Azure ADLS SAS, or GCP GCS OAuth shares if external credentials become available.
 
 ---
 

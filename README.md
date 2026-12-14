@@ -1,6 +1,8 @@
 # opensharing-rs
 
 [![CI](https://github.com/david-engelmann/opensharing-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/david-engelmann/opensharing-rs/actions/workflows/ci.yml)
+[![crates.io](https://img.shields.io/crates/v/opensharing-cli.svg)](https://crates.io/crates/opensharing-cli)
+[![docs.rs](https://docs.rs/opensharing-client/badge.svg)](https://docs.rs/opensharing-client)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![MSRV: 1.88+](https://img.shields.io/badge/MSRV-1.88%2B-orange.svg)](Cargo.toml)
 [![Protocol: OpenSharing v2](https://img.shields.io/badge/protocol-OpenSharing%20v2-teal.svg)](COMPATIBILITY.md)
@@ -38,15 +40,28 @@ flowchart LR
 
 ## Install & Quickstart (Offline Local Mode)
 
-Requirements: **Rust 1.88+** (via `rustup`).
-
-Build or install the CLI locally:
+### Install
 
 ```bash
-cargo build --release --bin opensharing
-# or install into ~/.cargo/bin:
-cargo install --path crates/opensharing-cli --locked
+# Install the CLI from crates.io (requires Rust 1.88+ via rustup)
+cargo install opensharing-cli --locked
+
+# Or add the Rust client / protocol crates to your project
+cargo add opensharing-client opensharing-proto
 ```
+
+- **Prebuilt binaries:** Download tarballs and `.sha256` checksums for Linux (`x86_64`, `aarch64`) and macOS (`x86_64`, `aarch64`) from [GitHub Releases](https://github.com/david-engelmann/opensharing-rs/releases/latest).
+- **Container image:** Pull `ghcr.io/david-engelmann/opensharing-rs:latest` (published on tag releases) or build locally:
+  ```bash
+  docker build -t opensharing .
+  docker run --rm -p 8088:8088 opensharing
+  ```
+- **From source:**
+  ```bash
+  cargo build --release --bin opensharing
+  # or install into ~/.cargo/bin:
+  cargo install --path crates/opensharing-cli --locked
+  ```
 
 ### 1. Start the OpenSharing v2 Server
 

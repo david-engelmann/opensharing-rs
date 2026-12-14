@@ -6,7 +6,7 @@ COPY Cargo.toml Cargo.lock ./
 COPY crates crates
 COPY examples examples
 COPY tests tests
-RUN cargo build --release --bin opensharing
+RUN cargo build --release --locked --bin opensharing
 
 FROM debian:bookworm-slim AS runtime
 RUN apt-get update \
