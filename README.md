@@ -44,7 +44,7 @@ flowchart LR
 
 ```bash
 # Install the CLI from crates.io (requires Rust 1.88+ via rustup)
-cargo install opensharing-cli --locked
+cargo install opensharing-cli
 
 # Or add the Rust client / protocol crates to your project
 cargo add opensharing-client opensharing-proto
