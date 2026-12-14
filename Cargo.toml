@@ -42,7 +42,7 @@ regex = "1"
 percent-encoding = "2"
 parquet = { version = "59", default-features = false, features = ["arrow", "snap", "zstd", "lz4", "brotli", "flate2-zlib-rs"] }
 arrow-array = "59"
-arrow-schema = "59"
+arrow-schema = "60"
 arrow-select = "59"
 arrow-json = "59"
 roaring = "0.11"
