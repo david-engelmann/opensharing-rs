@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security Vulnerability Report
+    url: https://github.com/david-engelmann/opensharing-rs/security/advisories/new
+    about: Privately report security vulnerabilities or secret-scrubber issues (see SECURITY.md).
+  - name: Compatibility & Known Limitations
+    url: https://github.com/david-engelmann/opensharing-rs/blob/main/COMPATIBILITY.md
+    about: Check measured Databricks OpenSharing v2 and Delta Sharing compatibility before opening an issue.
