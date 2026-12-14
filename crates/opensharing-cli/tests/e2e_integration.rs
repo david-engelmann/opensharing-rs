@@ -82,12 +82,14 @@ fn build_fixture_config(root: &Path, ttl_secs: u64) -> SharesFileConfig {
             prefix: "/api/2.0/sharing".into(),
             signing_secret: "integration-test-hmac-secret".into(),
             credential_ttl_secs: ttl_secs,
+            ..Default::default()
         },
         storage_backends: vec![],
         recipients: vec![RecipientConfig {
             name: "test-agent".into(),
             bearer_token: "test-bearer-123".into(),
             allowed_shares: vec!["agent_hub".into()],
+            ..Default::default()
         }],
         shares: vec![
             ShareConfig {
@@ -1339,12 +1341,14 @@ async fn e2e_delta_format_dv_column_mapping_and_history_cdf() {
             prefix: "/api/2.0/sharing".into(),
             signing_secret: "hist-secret".into(),
             credential_ttl_secs: 600,
+            ..Default::default()
         },
         storage_backends: vec![],
         recipients: vec![RecipientConfig {
             name: "r".into(),
             bearer_token: "hist-tok".into(),
             allowed_shares: vec!["hist_share".into()],
+            ..Default::default()
         }],
         shares: vec![ShareConfig {
             name: "hist_share".into(),
@@ -1477,11 +1481,7 @@ async fn e2e_delta_format_dv_column_mapping_and_history_cdf() {
             kind: "s3".into(),
             bucket: "my-s3".into(),
             region: Some("us-west-2".into()),
-            endpoint: None,
-            access_key_id_env: None,
-            secret_access_key_env: None,
-            session_token_env: None,
-            allow_http: false,
+            ..Default::default()
         },
         StorageBackendConfig {
             name: "cf".into(),
@@ -1489,10 +1489,7 @@ async fn e2e_delta_format_dv_column_mapping_and_history_cdf() {
             bucket: "databricks-explorer".into(),
             region: Some("auto".into()),
             endpoint: Some("https://redacted.r2.cloudflarestorage.com".into()),
-            access_key_id_env: None,
-            secret_access_key_env: None,
-            session_token_env: None,
-            allow_http: false,
+            ..Default::default()
         },
         StorageBackendConfig {
             name: "local-minio".into(),
@@ -1500,10 +1497,8 @@ async fn e2e_delta_format_dv_column_mapping_and_history_cdf() {
             bucket: "dev-bucket".into(),
             region: Some("us-east-1".into()),
             endpoint: Some("http://127.0.0.1:9000".into()),
-            access_key_id_env: None,
-            secret_access_key_env: None,
-            session_token_env: None,
             allow_http: true,
+            ..Default::default()
         },
     ];
     assert!(AssetStorage::from_location_with_backends(
@@ -1856,6 +1851,7 @@ async fn e2e_healthz_cloud_config_and_mock_s3_presigned_query() {
             prefix: "/api/2.0/sharing".into(),
             signing_secret: "s3-test-secret".into(),
             credential_ttl_secs: 300,
+            ..Default::default()
         },
         storage_backends: vec![StorageBackendConfig {
             name: "mock-minio".into(),
@@ -1865,13 +1861,14 @@ async fn e2e_healthz_cloud_config_and_mock_s3_presigned_query() {
             endpoint: Some(format!("http://{s3_addr}")),
             access_key_id_env: Some("OPENS_MOCK_S3_KEY_E2E".into()),
             secret_access_key_env: Some("OPENS_MOCK_S3_SECRET_E2E".into()),
-            session_token_env: None,
             allow_http: true,
+            ..Default::default()
         }],
         recipients: vec![RecipientConfig {
             name: "s3-reader".into(),
             bearer_token: "s3-tok".into(),
             allowed_shares: vec!["cloud_share".into()],
+            ..Default::default()
         }],
         shares: vec![ShareConfig {
             name: "cloud_share".into(),
@@ -1939,4 +1936,600 @@ async fn e2e_healthz_cloud_config_and_mock_s3_presigned_query() {
 
     server_handle.abort();
     s3_handle.abort();
+}
+
+#[tokio::test]
+async fn e2e_native_delta_log_table_snapshots_dv_and_cdf() {
+    use arrow_array::{Int64Array, RecordBatch, StringArray};
+    use arrow_schema::{DataType, Field, Schema};
+    use opensharing_client::{batches_to_json_rows, TableReadOptions};
+    use parquet::arrow::arrow_reader::ParquetRecordBatchReaderBuilder;
+    use parquet::arrow::ArrowWriter;
+    use roaring::RoaringTreemap;
+    use std::sync::Arc;
+
+    let tmp = TempDir::new().expect("tempdir");
+    let tbl_dir = tmp.path().join("delta_events");
+    let log_dir = tbl_dir.join("_delta_log");
+    let part2025_dir = tbl_dir.join("year=2025");
+    let part2026_dir = tbl_dir.join("year=2026");
+    let cdc2026_dir = tbl_dir.join("_change_data/year=2026");
+    fs::create_dir_all(&log_dir).unwrap();
+    fs::create_dir_all(&part2025_dir).unwrap();
+    fs::create_dir_all(&part2026_dir).unwrap();
+    fs::create_dir_all(&cdc2026_dir).unwrap();
+
+    let phys_schema = Arc::new(Schema::new(vec![
+        Field::new("col_id", DataType::Int64, false),
+        Field::new("col_label", DataType::Utf8, false),
+    ]));
+
+    let write_pq = |path: &Path, ids: Vec<i64>, labels: Vec<&str>| -> u64 {
+        let batch = RecordBatch::try_new(
+            phys_schema.clone(),
+            vec![
+                Arc::new(Int64Array::from(ids)),
+                Arc::new(StringArray::from(labels)),
+            ],
+        )
+        .unwrap();
+        let mut buf = Vec::new();
+        {
+            let mut w = ArrowWriter::try_new(&mut buf, phys_schema.clone(), None).unwrap();
+            w.write(&batch).unwrap();
+            w.close().unwrap();
+        }
+        fs::write(path, &buf).unwrap();
+        buf.len() as u64
+    };
+
+    let p0_size = write_pq(
+        &part2025_dir.join("part-0.parquet"),
+        vec![1, 2, 3],
+        vec!["alpha", "beta", "gamma"],
+    );
+    let p1_size = write_pq(&part2026_dir.join("part-1.parquet"), vec![4], vec!["delta"]);
+
+    // Explicit CDF Parquet file for v2 with `_change_type`
+    let cdc_schema = Arc::new(Schema::new(vec![
+        Field::new("col_id", DataType::Int64, false),
+        Field::new("col_label", DataType::Utf8, false),
+        Field::new("_change_type", DataType::Utf8, false),
+    ]));
+    let cdc_size = {
+        let batch = RecordBatch::try_new(
+            cdc_schema.clone(),
+            vec![
+                Arc::new(Int64Array::from(vec![4])),
+                Arc::new(StringArray::from(vec!["delta"])),
+                Arc::new(StringArray::from(vec!["insert"])),
+            ],
+        )
+        .unwrap();
+        let mut buf = Vec::new();
+        {
+            let mut w = ArrowWriter::try_new(&mut buf, cdc_schema, None).unwrap();
+            w.write(&batch).unwrap();
+            w.close().unwrap();
+        }
+        let path = cdc2026_dir.join("cdc-0.parquet");
+        fs::write(&path, &buf).unwrap();
+        buf.len() as u64
+    };
+
+    // Build inline Z85 DV deleting row index 1 (`id=2, label="beta"`)
+    let mut tm = RoaringTreemap::new();
+    tm.insert(1);
+    let mut raw_dv = Vec::new();
+    raw_dv.extend_from_slice(&opensharing_client::delta_reader::DV_MAGIC.to_le_bytes());
+    tm.serialize_into(&mut raw_dv).unwrap();
+    while raw_dv.len() % 4 != 0 {
+        raw_dv.push(0);
+    }
+    let inline_dv_z85 = z85::encode(&raw_dv);
+
+    let schema_json = serde_json::json!({
+        "type": "struct",
+        "fields": [
+            {
+                "name": "id",
+                "type": "long",
+                "nullable": false,
+                "metadata": { "delta.columnMapping.physicalName": "col_id" }
+            },
+            {
+                "name": "label",
+                "type": "string",
+                "nullable": false,
+                "metadata": { "delta.columnMapping.physicalName": "col_label" }
+            },
+            {
+                "name": "year",
+                "type": "integer",
+                "nullable": true,
+                "metadata": {}
+            }
+        ]
+    })
+    .to_string();
+
+    let v0_lines = [
+        serde_json::json!({ "commitInfo": { "timestamp": 1_767_225_600_000_i64 } }).to_string(),
+        serde_json::json!({
+            "protocol": {
+                "minReaderVersion": 3,
+                "minWriterVersion": 7,
+                "readerFeatures": ["deletionVectors", "columnMapping"],
+                "writerFeatures": ["deletionVectors", "columnMapping"]
+            }
+        })
+        .to_string(),
+        serde_json::json!({
+            "metaData": {
+                "id": "tbl-delta-log-01",
+                "name": "events",
+                "format": { "provider": "parquet", "options": {} },
+                "schemaString": schema_json,
+                "partitionColumns": ["year"],
+                "configuration": {
+                    "delta.columnMapping.mode": "name",
+                    "delta.enableChangeDataFeed": "true"
+                }
+            }
+        })
+        .to_string(),
+        serde_json::json!({
+            "add": {
+                "path": "year=2025/part-0.parquet",
+                "partitionValues": { "year": "2025" },
+                "size": p0_size,
+                "modificationTime": 1_767_225_600_000_i64,
+                "dataChange": true
+            }
+        })
+        .to_string(),
+    ];
+    fs::write(
+        log_dir.join("00000000000000000000.json"),
+        format!("{}\n", v0_lines.join("\n")),
+    )
+    .unwrap();
+
+    let v1_lines = [
+        serde_json::json!({ "commitInfo": { "timestamp": 1_775_001_600_000_i64 } }).to_string(),
+        serde_json::json!({
+            "remove": {
+                "path": "year=2025/part-0.parquet",
+                "deletionTimestamp": 1_775_001_600_000_i64,
+                "dataChange": true,
+                "size": p0_size,
+                "partitionValues": { "year": "2025" }
+            }
+        })
+        .to_string(),
+        serde_json::json!({
+            "add": {
+                "path": "year=2025/part-0.parquet",
+                "partitionValues": { "year": "2025" },
+                "size": p0_size,
+                "modificationTime": 1_775_001_600_000_i64,
+                "dataChange": true,
+                "deletionVector": {
+                    "storageType": "i",
+                    "pathOrInlineDv": inline_dv_z85,
+                    "sizeInBytes": raw_dv.len(),
+                    "cardinality": 1
+                }
+            }
+        })
+        .to_string(),
+    ];
+    fs::write(
+        log_dir.join("00000000000000000001.json"),
+        format!("{}\n", v1_lines.join("\n")),
+    )
+    .unwrap();
+
+    let v2_lines = [
+        serde_json::json!({ "commitInfo": { "timestamp": 1_780_272_000_000_i64 } }).to_string(),
+        serde_json::json!({
+            "add": {
+                "path": "year=2026/part-1.parquet",
+                "partitionValues": { "year": "2026" },
+                "size": p1_size,
+                "modificationTime": 1_780_272_000_000_i64,
+                "dataChange": true
+            }
+        })
+        .to_string(),
+        serde_json::json!({
+            "cdc": {
+                "path": "_change_data/year=2026/cdc-0.parquet",
+                "partitionValues": { "year": "2026" },
+                "size": cdc_size
+            }
+        })
+        .to_string(),
+    ];
+    fs::write(
+        log_dir.join("00000000000000000002.json"),
+        format!("{}\n", v2_lines.join("\n")),
+    )
+    .unwrap();
+
+    // Server config omits manual `schema_string`, `partition_columns`, and `history`.
+    let cfg = SharesFileConfig {
+        server: ServerConfig {
+            bind: "127.0.0.1:0".into(),
+            prefix: "/api/2.0/sharing".into(),
+            signing_secret: "delta-log-secret".into(),
+            credential_ttl_secs: 600,
+            ..Default::default()
+        },
+        storage_backends: vec![],
+        recipients: vec![RecipientConfig {
+            name: "lake-reader".into(),
+            bearer_token: "delta-log-tok".into(),
+            allowed_shares: vec!["lake".into()],
+            ..Default::default()
+        }],
+        shares: vec![ShareConfig {
+            name: "lake".into(),
+            id: None,
+            global_distribution: None,
+            schemas: vec![SchemaConfig {
+                name: "prod".into(),
+                tables: vec![TableConfig {
+                    name: "events".into(),
+                    id: None,
+                    format: TableFormat::Delta,
+                    storage_location: format!("file://{}", tbl_dir.display()),
+                    version: None,
+                    schema_string: None,
+                    partition_columns: vec![],
+                    configuration: BTreeMap::new(),
+                    history: vec![],
+                    global_distribution: None,
+                }],
+                volumes: vec![],
+                models: vec![],
+                skills: vec![],
+            }],
+        }],
+    };
+
+    let (addr, server_handle) = spawn_ephemeral(cfg, tmp.path().to_path_buf())
+        .await
+        .expect("spawn delta log server");
+    let client = client_for(addr, "delta-log-tok");
+
+    assert_eq!(
+        client
+            .get_table_version("lake", "prod", "events")
+            .await
+            .unwrap(),
+        2
+    );
+    assert_eq!(
+        client
+            .get_table_version_at_timestamp("lake", "prod", "events", Some("2026-03-01T00:00:00Z"))
+            .await
+            .unwrap(),
+        1
+    );
+
+    // v0 snapshot should return all 3 original rows with typed Int32 partition `year`.
+    let v0_res = client
+        .read_table_batches(
+            "lake",
+            "prod",
+            "events",
+            &TableQueryRequest {
+                version: Some(0),
+                ..Default::default()
+            },
+            ResponseFormatMode::Delta,
+            &TableReadOptions::default(),
+        )
+        .await
+        .expect("v0 read");
+    let v0_rows = batches_to_json_rows(&v0_res.batches).unwrap();
+    assert_eq!(v0_rows.len(), 3);
+    assert_eq!(v0_rows[0]["year"], 2025);
+
+    // Latest snapshot applies DV (row 1 removed) and reads across 2 files concurrently + projection.
+    let latest_res = client
+        .read_table_batches(
+            "lake",
+            "prod",
+            "events",
+            &TableQueryRequest::default(),
+            ResponseFormatMode::Delta,
+            &TableReadOptions {
+                columns: Some(vec!["id".into(), "year".into()]),
+                concurrency: 4,
+                ..Default::default()
+            },
+        )
+        .await
+        .expect("latest batches");
+    assert_eq!(latest_res.version, Some(2));
+    assert_eq!(latest_res.file_count, 2);
+    let latest_rows = batches_to_json_rows(&latest_res.batches).unwrap();
+    assert_eq!(latest_rows.len(), 3);
+    assert_eq!(latest_rows[0]["id"], 1);
+    assert_eq!(latest_rows[1]["id"], 3);
+    assert_eq!(latest_rows[2]["id"], 4);
+    assert_eq!(latest_rows[2]["year"], 2026);
+    assert!(latest_rows[0].get("label").is_none());
+
+    // Read decoded CDF v1..=v2 (v1 remove/add + v2 cdc).
+    let cdf_rows = client
+        .read_table_changes_rows(
+            "lake",
+            "prod",
+            "events",
+            &TableChangesRequest {
+                starting_version: Some(1),
+                ending_version: Some(2),
+                ..Default::default()
+            },
+            ResponseFormatMode::Delta,
+            &TableReadOptions::default(),
+        )
+        .await
+        .expect("cdf rows");
+    assert!(!cdf_rows.rows.is_empty());
+    assert!(cdf_rows
+        .rows
+        .iter()
+        .any(|r| r["_change_type"] == "insert" && r["_commit_version"] == 2 && r["id"] == 4));
+    assert!(cdf_rows
+        .rows
+        .iter()
+        .any(|r| r["_change_type"] == "delete" && r["_commit_version"] == 1));
+
+    // Verify CLI query CSV, predicate-hints, --out-parquet, and changes --decode
+    let profile_path = tmp.path().join("lake.share");
+    let profile = ShareProfile {
+        share_credentials_version: 1,
+        endpoint: format!("http://{addr}/api/2.0/sharing"),
+        bearer_token: "delta-log-tok".into(),
+        expiration_time: None,
+    };
+    fs::write(&profile_path, serde_json::to_string(&profile).unwrap()).unwrap();
+
+    let csv_out = Command::new(env!("CARGO_BIN_EXE_opensharing"))
+        .args([
+            "query",
+            "--profile",
+            profile_path.to_str().unwrap(),
+            "lake.prod.events",
+            "--columns",
+            "id,label,year",
+            "--predicate-hints",
+            r#"{"op":"equal","children":[{"op":"column","name":"year"},{"op":"literal","value":"2026"}]}"#,
+            "--output",
+            "csv",
+        ])
+        .output()
+        .await
+        .unwrap();
+    assert!(
+        csv_out.status.success(),
+        "csv cli failed: {}",
+        String::from_utf8_lossy(&csv_out.stderr)
+    );
+    let csv_text = String::from_utf8_lossy(&csv_out.stdout);
+    assert!(csv_text.contains("id,label,year"));
+    assert!(csv_text.contains("4,delta,2026"));
+
+    let out_pq_path = tmp.path().join("exported/events.parquet");
+    let pq_cli = Command::new(env!("CARGO_BIN_EXE_opensharing"))
+        .args([
+            "query",
+            "--profile",
+            profile_path.to_str().unwrap(),
+            "lake.prod.events",
+            "--concurrency",
+            "4",
+            "--out-parquet",
+            out_pq_path.to_str().unwrap(),
+        ])
+        .output()
+        .await
+        .unwrap();
+    assert!(
+        pq_cli.status.success(),
+        "out-parquet cli failed: {}",
+        String::from_utf8_lossy(&pq_cli.stderr)
+    );
+    let exported_file = fs::File::open(&out_pq_path).unwrap();
+    let exported_batches: Vec<_> = ParquetRecordBatchReaderBuilder::try_new(exported_file)
+        .unwrap()
+        .build()
+        .unwrap()
+        .map(|b| b.unwrap())
+        .collect();
+    let total_exported: usize = exported_batches.iter().map(|b| b.num_rows()).sum();
+    assert_eq!(total_exported, 3);
+
+    let cdf_cli = Command::new(env!("CARGO_BIN_EXE_opensharing"))
+        .args([
+            "changes",
+            "--profile",
+            profile_path.to_str().unwrap(),
+            "lake.prod.events",
+            "--starting-version",
+            "2",
+            "--ending-version",
+            "2",
+            "--decode",
+            "--output",
+            "jsonl",
+        ])
+        .output()
+        .await
+        .unwrap();
+    assert!(
+        cdf_cli.status.success(),
+        "changes --decode cli failed: {}",
+        String::from_utf8_lossy(&cdf_cli.stderr)
+    );
+    let cdf_text = String::from_utf8_lossy(&cdf_cli.stdout);
+    assert!(cdf_text.contains("\"label\":\"delta\""));
+    assert!(cdf_text.contains("\"_change_type\":\"insert\""));
+
+    server_handle.abort();
+}
+
+#[tokio::test]
+async fn e2e_env_secrets_metrics_and_init_cli() {
+    let tmp = TempDir::new().expect("tempdir");
+    let init_dir = tmp.path().join("scaffold");
+
+    // 1. Verify `opensharing init` creates secret-isolated shares.toml and 0600 recipient.share.
+    let init_out = Command::new(env!("CARGO_BIN_EXE_opensharing"))
+        .args([
+            "init",
+            "--dir",
+            init_dir.to_str().unwrap(),
+            "--share",
+            "init_share",
+            "--bind",
+            "127.0.0.1:0",
+        ])
+        .output()
+        .await
+        .unwrap();
+    assert!(
+        init_out.status.success(),
+        "opensharing init failed: {}",
+        String::from_utf8_lossy(&init_out.stderr)
+    );
+    let init_shares = init_dir.join("shares.toml");
+    let init_profile = init_dir.join("recipient.share");
+    assert!(init_shares.exists());
+    assert!(init_profile.exists());
+    assert!(init_dir.join("data").is_dir());
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = fs::metadata(&init_profile).unwrap().permissions().mode() & 0o777;
+        assert_eq!(mode, 0o600);
+    }
+
+    // Spawn the scaffolded config ephemerally and run `opensharing ls` via OPENSHARING_PROFILE.
+    let scaffold_cfg = SharesFileConfig::from_path(&init_shares).unwrap();
+    let (init_addr, init_srv) = spawn_ephemeral(scaffold_cfg, init_dir.clone())
+        .await
+        .unwrap();
+    let mut prof_val: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(&init_profile).unwrap()).unwrap();
+    prof_val["endpoint"] = serde_json::json!(format!("http://{init_addr}/api/2.0/sharing"));
+    fs::write(
+        &init_profile,
+        serde_json::to_string_pretty(&prof_val).unwrap(),
+    )
+    .unwrap();
+
+    let ls_env_out = Command::new(env!("CARGO_BIN_EXE_opensharing"))
+        .env("OPENSHARING_PROFILE", &init_profile)
+        .args(["ls"])
+        .output()
+        .await
+        .unwrap();
+    assert!(
+        ls_env_out.status.success(),
+        "ls with OPENSHARING_PROFILE failed: {}",
+        String::from_utf8_lossy(&ls_env_out.stderr)
+    );
+    assert!(String::from_utf8_lossy(&ls_env_out.stdout).contains("init_share"));
+    init_srv.abort();
+
+    // 2. Verify `signing_secret_env` / `bearer_token_env` and Prometheus `/metrics`.
+    std::env::set_var("OPENS_E2E_SIGNING_SECRET", "env-hmac-secret-xyz");
+    std::env::set_var("OPENS_E2E_BEARER_TOKEN", "env-bearer-token-xyz");
+    let data_dir = tmp.path().join("tbl_metrics");
+    fs::create_dir_all(&data_dir).unwrap();
+    fs::write(data_dir.join("part-0.parquet"), b"METRICS_BYTES").unwrap();
+
+    let env_cfg = SharesFileConfig {
+        server: ServerConfig {
+            bind: "127.0.0.1:0".into(),
+            prefix: "/api/2.0/sharing".into(),
+            signing_secret_env: Some("OPENS_E2E_SIGNING_SECRET".into()),
+            credential_ttl_secs: 300,
+            ..Default::default()
+        },
+        storage_backends: vec![],
+        recipients: vec![RecipientConfig {
+            name: "env-user".into(),
+            bearer_token_env: Some("OPENS_E2E_BEARER_TOKEN".into()),
+            allowed_shares: vec!["metrics_share".into()],
+            ..Default::default()
+        }],
+        shares: vec![ShareConfig {
+            name: "metrics_share".into(),
+            id: None,
+            global_distribution: None,
+            schemas: vec![SchemaConfig {
+                name: "core".into(),
+                tables: vec![TableConfig {
+                    name: "m_tbl".into(),
+                    id: None,
+                    format: TableFormat::Delta,
+                    storage_location: format!("file://{}", data_dir.display()),
+                    version: Some(1),
+                    schema_string: None,
+                    partition_columns: vec![],
+                    configuration: BTreeMap::new(),
+                    history: vec![],
+                    global_distribution: None,
+                }],
+                volumes: vec![],
+                models: vec![],
+                skills: vec![],
+            }],
+        }],
+    };
+    env_cfg.validate().expect("validate env-based config");
+    let (addr, srv) = spawn_ephemeral(env_cfg, tmp.path().to_path_buf())
+        .await
+        .expect("spawn env server");
+    std::env::remove_var("OPENS_E2E_SIGNING_SECRET");
+    std::env::remove_var("OPENS_E2E_BEARER_TOKEN");
+
+    // Unauthorized request increments auth_failures_total.
+    let bad_resp = reqwest::get(format!("http://{addr}/api/2.0/sharing/shares"))
+        .await
+        .unwrap();
+    assert_eq!(bad_resp.status(), reqwest::StatusCode::UNAUTHORIZED);
+
+    // Authorized query + file fetch increments queries + storage bytes.
+    let client = client_for(addr, "env-bearer-token-xyz");
+    let q = client
+        .query_table(
+            "metrics_share",
+            "core",
+            "m_tbl",
+            &TableQueryRequest::default(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(q.files.len(), 1);
+    let fetched = client.fetch_signed_url(&q.files[0].url).await.unwrap();
+    assert_eq!(fetched, b"METRICS_BYTES");
+
+    let metrics_resp = reqwest::get(format!("http://{addr}/metrics"))
+        .await
+        .unwrap();
+    assert_eq!(metrics_resp.status(), reqwest::StatusCode::OK);
+    let metrics_body = metrics_resp.text().await.unwrap();
+    assert!(metrics_body.contains("opensharing_auth_failures_total 1"));
+    assert!(metrics_body.contains("opensharing_table_queries_total 1"));
+    assert!(metrics_body.contains("opensharing_requests_total "));
+    assert!(metrics_body.contains("opensharing_storage_bytes_served_total 13"));
+
+    srv.abort();
 }

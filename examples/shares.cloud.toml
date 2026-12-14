@@ -6,7 +6,7 @@
 [server]
 bind = "0.0.0.0:8088"
 prefix = "/api/2.0/sharing"
-signing_secret = "replace-with-strong-random-hmac-secret"
+signing_secret_env = "OPENSHARING_SIGNING_SECRET"
 credential_ttl_secs = 900
 
 # 1. AWS S3 backend
@@ -40,9 +40,24 @@ access_key_id_env = "MINIO_ROOT_USER"
 secret_access_key_env = "MINIO_ROOT_PASSWORD"
 allow_http = true
 
+# 4. Azure ADLS Gen2 backend (optional example)
+# [[storage_backends]]
+# name = "azure-adls"
+# kind = "azure"
+# bucket = "lake-container"
+# account_name = "myaccount"
+# sas_token_env = "AZURE_STORAGE_SAS_TOKEN"
+
+# 5. Google Cloud Storage backend (optional example)
+# [[storage_backends]]
+# name = "gcp-gcs"
+# kind = "gcs"
+# bucket = "gcs-analytics-bucket"
+# service_account_path_env = "GOOGLE_APPLICATION_CREDENTIALS"
+
 [[recipients]]
 name = "analytics-consumer"
-bearer_token = "replace-with-recipient-bearer-token"
+bearer_token_env = "OPENSHARING_RECIPIENT_TOKEN"
 allowed_shares = ["cloud_share"]
 
 [[shares]]

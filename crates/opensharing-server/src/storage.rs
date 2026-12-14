@@ -2,6 +2,8 @@ use crate::config::{ServerError, StorageBackendConfig};
 use axum::http::Method;
 use futures::StreamExt;
 use object_store::aws::AmazonS3Builder;
+use object_store::azure::MicrosoftAzureBuilder;
+use object_store::gcp::GoogleCloudStorageBuilder;
 use object_store::local::LocalFileSystem;
 use object_store::path::Path as ObjectPath;
 use object_store::prefix::PrefixStore;
@@ -137,6 +139,101 @@ impl AssetStorage {
                         hash_cache: Arc::new(RwLock::new(HashMap::new())),
                     });
                 }
+            } else if matches!(scheme, "abfs" | "abfss" | "az") {
+                if let Some((account, container, prefix)) = parse_azure_uri(&parsed) {
+                    if let Some(backend) = backends.iter().find(|b| {
+                        b.kind.eq_ignore_ascii_case("azure")
+                            && b.bucket == container
+                            && b.account_name
+                                .as_deref()
+                                .is_none_or(|a| account.is_empty() || a == account)
+                    }) {
+                        let acct = backend
+                            .account_name
+                            .as_deref()
+                            .filter(|s| !s.is_empty())
+                            .unwrap_or(&account);
+                        let mut builder = MicrosoftAzureBuilder::new()
+                            .with_account(acct)
+                            .with_container_name(&backend.bucket)
+                            .with_allow_http(backend.allow_http);
+                        if let Some(ref sas_env) = backend.sas_token_env {
+                            if let Ok(sas_raw) = std::env::var(sas_env) {
+                                let pairs: Vec<(String, String)> = url::form_urlencoded::parse(
+                                    sas_raw.trim_start_matches('?').as_bytes(),
+                                )
+                                .into_owned()
+                                .collect();
+                                if !pairs.is_empty() {
+                                    builder = builder.with_sas_authorization(pairs);
+                                }
+                            }
+                        }
+                        if let Some(ref key_env) = backend.access_key_env {
+                            if let Ok(key) = std::env::var(key_env) {
+                                builder = builder.with_access_key(key);
+                            }
+                        }
+                        if let Some(ref ep) = backend.endpoint {
+                            builder = builder.with_url(ep);
+                        }
+                        let az = Arc::new(builder.build().map_err(|err| {
+                            ServerError::Storage(format!(
+                                "failed to configure Azure backend '{}' for '{}': {err}",
+                                backend.name, storage_location
+                            ))
+                        })?);
+                        let store_dyn: Arc<dyn ObjectStore> = az;
+                        let scoped: Arc<dyn ObjectStore> = if prefix.is_empty() {
+                            store_dyn
+                        } else {
+                            Arc::new(PrefixStore::new(store_dyn, prefix))
+                        };
+                        return Ok(Self {
+                            scope_id,
+                            storage_location,
+                            canonical_root: None,
+                            store: Some(scoped),
+                            cloud_signer: None,
+                            hash_cache: Arc::new(RwLock::new(HashMap::new())),
+                        });
+                    }
+                }
+            } else if scheme == "gs" {
+                let bucket = parsed.host_str().unwrap_or_default().to_string();
+                let prefix = parsed.path().trim_matches('/').to_string();
+                if let Some(backend) = backends
+                    .iter()
+                    .find(|b| b.kind.eq_ignore_ascii_case("gcs") && b.bucket == bucket)
+                {
+                    let mut builder =
+                        GoogleCloudStorageBuilder::new().with_bucket_name(&backend.bucket);
+                    if let Some(ref sa_env) = backend.service_account_path_env {
+                        if let Ok(sa_path) = std::env::var(sa_env) {
+                            builder = builder.with_service_account_path(sa_path);
+                        }
+                    }
+                    let gcs = Arc::new(builder.build().map_err(|err| {
+                        ServerError::Storage(format!(
+                            "failed to configure GCS backend '{}' for '{}': {err}",
+                            backend.name, storage_location
+                        ))
+                    })?);
+                    let store_dyn: Arc<dyn ObjectStore> = gcs;
+                    let scoped: Arc<dyn ObjectStore> = if prefix.is_empty() {
+                        store_dyn
+                    } else {
+                        Arc::new(PrefixStore::new(store_dyn, prefix))
+                    };
+                    return Ok(Self {
+                        scope_id,
+                        storage_location,
+                        canonical_root: None,
+                        store: Some(scoped),
+                        cloud_signer: None,
+                        hash_cache: Arc::new(RwLock::new(HashMap::new())),
+                    });
+                }
             }
         }
 
@@ -176,6 +273,39 @@ impl AssetStorage {
             .await
             .ok()
             .map(|u| u.to_string())
+    }
+
+    /// Lists all relative `(path, size, mtime_ms)` entries strictly inside `storageLocation`
+    /// without computing SHA-256 digests.
+    pub async fn list_raw_entries(&self) -> Result<Vec<(String, u64, i64)>, StorageReadError> {
+        let Some(ref store) = self.store else {
+            return Err(StorageReadError::Backend(format!(
+                "remote storageLocation '{}' has no configured storage_backends entry",
+                self.storage_location
+            )));
+        };
+
+        let mut stream = store.list(None);
+        let mut entries = Vec::new();
+        while let Some(item) = stream.next().await {
+            let meta = item.map_err(|err| StorageReadError::Backend(err.to_string()))?;
+            let rel = meta.location.as_ref().to_string();
+            if validate_relative_path(&rel).is_err() {
+                continue;
+            }
+            if let Some(ref root) = self.canonical_root {
+                let candidate = root.join(&rel);
+                let Ok(canonical_file) = fs::canonicalize(&candidate) else {
+                    continue;
+                };
+                if !canonical_file.starts_with(root) || !canonical_file.is_file() {
+                    continue;
+                }
+            }
+            entries.push((rel, meta.size, meta.last_modified.timestamp_millis()));
+        }
+        entries.sort_by(|a, b| a.0.cmp(&b.0));
+        Ok(entries)
     }
 
     /// Lists all files strictly inside this asset's `storageLocation` prefix,
@@ -354,6 +484,31 @@ impl AssetStorage {
     }
 }
 
+fn parse_azure_uri(parsed: &Url) -> Option<(String, String, String)> {
+    let prefix = parsed.path().trim_matches('/').to_string();
+    match parsed.scheme() {
+        "abfs" | "abfss" => {
+            let container = parsed.username().to_string();
+            if container.is_empty() {
+                return None;
+            }
+            let account = parsed
+                .host_str()
+                .unwrap_or_default()
+                .split('.')
+                .next()
+                .unwrap_or_default()
+                .to_string();
+            Some((account, container, prefix))
+        }
+        "az" => {
+            let container = parsed.host_str()?.to_string();
+            Some((String::new(), container, prefix))
+        }
+        _ => None,
+    }
+}
+
 fn parse_s3_or_r2_uri(parsed: &Url, raw: &str) -> (String, Option<String>, String) {
     let prefix = parsed.path().trim_matches('/').to_string();
     if parsed.scheme() == "r2" && !parsed.username().is_empty() {
@@ -386,4 +541,68 @@ fn resolve_local_path(raw_path: &str, base_dir: &Path) -> PathBuf {
         return from_cwd;
     }
     from_base
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn configures_azure_and_gcs_storage_backends_from_env() {
+        std::env::set_var(
+            "OPENSHARING_TEST_AZ_SAS_UNIT",
+            "?sv=2024-01-01&se=2030-01-01T00:00:00Z&sp=rl&sig=test",
+        );
+        let backends = vec![
+            StorageBackendConfig {
+                name: "az-adls".into(),
+                kind: "azure".into(),
+                bucket: "lake".into(),
+                region: None,
+                endpoint: None,
+                access_key_id_env: None,
+                secret_access_key_env: None,
+                session_token_env: None,
+                account_name: Some("myacct".into()),
+                sas_token_env: Some("OPENSHARING_TEST_AZ_SAS_UNIT".into()),
+                access_key_env: None,
+                service_account_path_env: None,
+                allow_http: false,
+            },
+            StorageBackendConfig {
+                name: "gcs-public".into(),
+                kind: "gcs".into(),
+                bucket: "gcs-lake".into(),
+                region: None,
+                endpoint: None,
+                access_key_id_env: None,
+                secret_access_key_env: None,
+                session_token_env: None,
+                account_name: None,
+                sas_token_env: None,
+                access_key_env: None,
+                service_account_path_env: None,
+                allow_http: false,
+            },
+        ];
+
+        let az = AssetStorage::from_location_with_backends(
+            "tbl:s:c:az".into(),
+            "abfss://lake@myacct.dfs.core.windows.net/delta/tbl/".into(),
+            Path::new("."),
+            &backends,
+        )
+        .expect("azure backend");
+        assert!(az.is_local());
+
+        let gcs = AssetStorage::from_location_with_backends(
+            "tbl:s:c:gcs".into(),
+            "gs://gcs-lake/delta/tbl/".into(),
+            Path::new("."),
+            &backends,
+        )
+        .expect("gcs backend");
+        assert!(gcs.is_local());
+        std::env::remove_var("OPENSHARING_TEST_AZ_SAS_UNIT");
+    }
 }

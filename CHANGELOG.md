@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-14
+
+### Added
+- **`opensharing-client`**:
+  - Zero-copy Arrow `RecordBatch` table & Change Data Feed APIs (`read_table_batches`, `read_table_rows_with_options`, `read_table_changes_batches`, `read_table_changes_rows`, `TableReadOptions`, `TableBatchesResult`).
+  - Concurrent multi-file & external Deletion Vector downloads (`TableReadOptions.concurrency`) with deterministic batch ordering.
+  - `delta.columnMapping.mode = "id"` mapping (`PARQUET:field_id` -> `delta.columnMapping.id`), recursive nested `Struct` remapping, typed partition column injection (`integer`, `long`, `double`, `float`, `boolean`), column projection (`columns`), CDF metadata column injection (`append_cdf_metadata_columns`), internal Delta row-tracking `RecordBatch` stripping (`strip_internal_delta_columns_from_batch`), and Parquet export (`write_batches_to_parquet`).
+- **`opensharing-server`**:
+  - Native Delta Lake `_delta_log/*.json` transaction log reader (`delta_log` module): reconstructs protocol, schema, partition columns, active files, inline/external Deletion Vectors, time-travel snapshots (`version`/`timestamp`), and `GET .../changes` (CDF `cdc` + `add`/`remove`) directly from `_delta_log` without manual `schema_string` or `history` TOML entries.
+  - Secret-free environment configuration (`server.signing_secret_env`, `recipients[].bearer_token_env`).
+  - Azure ADLS (`abfs://`, `abfss://`, `az://`) and Google Cloud Storage (`gs://`) `[[storage_backends]]` support via `object_store`.
+  - Unauthenticated Prometheus metrics exposition endpoint (`GET /metrics` / `ServerMetrics`).
+- **`opensharing-cli`**:
+  - Added `opensharing init` to scaffold `shares.toml`, `0600` `recipient.share` profiles with random tokens, and `data/`.
+  - Added `OPENSHARING_PROFILE` environment variable fallback across profile-accepting commands.
+  - Upgraded `opensharing query` (`--columns`, `--predicate-hints`, `--concurrency`, `--out-parquet`, `--output csv`) and `opensharing changes` (`--decode`, `--columns`, `--limit`, `--concurrency`, `--output`, `--include-internal-columns`).
+
 ## [0.1.0] - 2026-12-13
 
 ### Added

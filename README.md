@@ -32,9 +32,9 @@ flowchart LR
 ## Workspace Layout
 
 - [`crates/opensharing-proto`](crates/opensharing-proto/src/lib.rs): OpenSharing v2 & Delta Sharing Serde models, strict validation, `.share` profile loader, pagination, `opensharing.lock` SHA-256 integrity helpers, Databricks error envelopes, and the VCR secret scrubber.
-- [`crates/opensharing-server`](crates/opensharing-server/src/lib.rs): Self-hosted Axum server backed by `shares.toml` ACLs, hashed bearer tokens, HMAC-SHA256 scoped storage endpoints with HTTP `Range` support, `object_store` (local FS, S3, Cloudflare R2, MinIO) presigned URLs, history timestamps, CDF (`GET .../changes`), and `jsonPredicateHints` partition pruning.
-- [`crates/opensharing-client`](crates/opensharing-client/src/lib.rs): Async Rust client with `.share` profile loading, auto-pagination, credential caching, native Arrow/Parquet + Roaring64 Deletion Vector + Column Mapping reader (`delta_reader`), capability discovery, automatic `501 -> url` fallback, governed `AgentSkill` mounting, and audited `eval-fetch`.
-- [`crates/opensharing-cli`](crates/opensharing-cli/src/main.rs): `opensharing` binary (`serve`, `ls`, `inspect`, `query`, `changes`, `pull`, `mount`, `verify`, `capture`, `eval-fetch`).
+- [`crates/opensharing-server`](crates/opensharing-server/src/lib.rs): Self-hosted Axum server backed by `shares.toml` ACLs (inline or `*_env` secrets), hashed bearer tokens, native `_delta_log/*.json` reader, HMAC-SHA256 scoped storage endpoints with HTTP `Range` support, `object_store` (local FS, S3, Cloudflare R2, MinIO, Azure ADLS, GCP GCS), history timestamps, CDF (`GET .../changes`), `jsonPredicateHints` pruning, and Prometheus `GET /metrics`.
+- [`crates/opensharing-client`](crates/opensharing-client/src/lib.rs): Async Rust client with `.share` profile loading, auto-pagination, credential caching, concurrent Arrow `RecordBatch` & CDF reader (`delta_reader` supporting Roaring64 DVs, Column Mapping `name`/`id`, typed partitions, and Parquet export), capability discovery, automatic `501 -> url` fallback, governed `AgentSkill` mounting, and audited `eval-fetch`.
+- [`crates/opensharing-cli`](crates/opensharing-cli/src/main.rs): `opensharing` binary (`init`, `serve`, `ls`, `inspect`, `query`, `changes`, `pull`, `mount`, `verify`, `capture`, `eval-fetch`) with `OPENSHARING_PROFILE` support, CSV/Parquet export, and decoded CDF output.
 
 ---
 
@@ -66,14 +66,18 @@ cargo add opensharing-client opensharing-proto
 ### 1. Start the OpenSharing v2 Server
 
 ```bash
-# Offline local fixtures
+# Quickstart: scaffold a local workspace (`shares.toml`, `0600` `recipient.share`, `data/`)
+opensharing init --dir ./my-share --share agent_hub
+
+# Or run the built-in offline local fixtures
 cargo run -p opensharing-cli -- serve --config examples/shares.toml --bind 127.0.0.1:8088
 
-# Production cloud backends (AWS S3, Cloudflare R2, MinIO via env vars)
+# Production cloud backends (AWS S3, Cloudflare R2, MinIO, Azure, GCS via env vars)
 cargo run -p opensharing-cli -- serve --config examples/shares.cloud.toml --bind 0.0.0.0:8088
 
-# Unauthenticated readiness/liveness probe
+# Unauthenticated readiness/liveness & Prometheus metrics probes
 curl -fsS http://127.0.0.1:8088/healthz
+curl -fsS http://127.0.0.1:8088/metrics
 ```
 
 ### 2. List Assets, Query Table Rows, and Inspect Change Data Feed
@@ -85,11 +89,12 @@ cargo run -p opensharing-cli -- ls --profile examples/sample.share
 # List assets & discovered capabilities in agent_hub.core
 cargo run -p opensharing-cli -- ls --profile examples/sample.share agent_hub.core
 
-# Query and decode Delta / Parquet rows (supports --output json | jsonl | table)
+# Query and decode Delta / Parquet rows (supports --columns, --predicate-hints, --out-parquet, --output json|jsonl|table|csv)
 cargo run -p opensharing-cli -- query --profile examples/sample.share agent_hub.core.benchmark_scores
 cargo run -p opensharing-cli -- query --profile examples/sample.share agent_hub.core.benchmark_scores --output table
+cargo run -p opensharing-cli -- query --profile examples/sample.share agent_hub.core.benchmark_scores --columns model,score --output csv
 
-# Query Change Data Feed starting at version 0
+# Query Change Data Feed starting at version 0 (add --decode to stream decoded rows)
 cargo run -p opensharing-cli -- changes --profile examples/sample.share agent_hub.core.benchmark_scores --starting-version 0
 ```
 

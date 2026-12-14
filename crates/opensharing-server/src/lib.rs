@@ -23,6 +23,7 @@
 //! ```
 
 pub mod config;
+pub mod delta_log;
 pub mod router;
 pub mod signing;
 pub mod state;
@@ -35,7 +36,7 @@ pub use config::{
 };
 pub use router::build_router;
 pub use signing::{mint_token, verify_token, ScopedTokenClaims, TokenError};
-pub use state::{AppState, HashedRecipient};
+pub use state::{AppState, HashedRecipient, ServerMetrics};
 pub use storage::AssetStorage;
 
 use std::net::SocketAddr;

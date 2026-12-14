@@ -1,13 +1,15 @@
 use clap::{Parser, Subcommand, ValueEnum};
 use opensharing_client::{
-    is_internal_delta_column, parse_ls_target, parse_three_part_name, verify_lockfile,
-    MountOptions, OpenSharingClient, ResponseFormatMode,
+    parse_ls_target, parse_three_part_name, verify_lockfile, write_batches_to_parquet,
+    MountOptions, OpenSharingClient, ResponseFormatMode, TableReadOptions,
 };
 use opensharing_proto::{AssetKind, TableChangesRequest, TableQueryRequest};
 use opensharing_server::SharesFileConfig;
 use std::collections::BTreeSet;
-use std::path::PathBuf;
+use std::fs;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
+use uuid::Uuid;
 
 #[derive(Debug, Clone, Copy, ValueEnum)]
 enum CliResponseFormat {
@@ -29,6 +31,7 @@ enum QueryOutputFormat {
     Json,
     Jsonl,
     Table,
+    Csv,
 }
 
 #[derive(Parser)]
@@ -45,6 +48,21 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Commands {
+    /// Scaffold a local shares.toml, recipient.share (0600), and sample data directory.
+    Init {
+        /// Target workspace directory for generated configuration files.
+        #[arg(long, default_value = ".")]
+        dir: PathBuf,
+        /// TCP bind address written into shares.toml and recipient.share.
+        #[arg(long, default_value = "127.0.0.1:8088")]
+        bind: String,
+        /// Initial share name created in shares.toml.
+        #[arg(long, default_value = "demo_share")]
+        share: String,
+        /// Overwrite existing shares.toml or recipient.share files.
+        #[arg(long)]
+        force: bool,
+    },
     /// Start the self-hosted OpenSharing v2 server backed by shares.toml.
     Serve {
         /// Path to the shares.toml server configuration file.
@@ -56,18 +74,18 @@ enum Commands {
     },
     /// List shares, schemas, or assets inside a share.schema (with tolerant capability detection).
     Ls {
-        /// Path to the .share recipient profile JSON file.
+        /// Path to the .share recipient profile JSON file (or set OPENSHARING_PROFILE).
         #[arg(long)]
-        profile: PathBuf,
+        profile: Option<PathBuf>,
         /// Optional share or share.schema target (omit to list all shares).
         #[arg(value_name = "TARGET")]
         target: Option<String>,
     },
     /// Inspect metadata for a Table, Volume, Model, or AgentSkill.
     Inspect {
-        /// Path to the .share recipient profile JSON file.
+        /// Path to the .share recipient profile JSON file (or set OPENSHARING_PROFILE).
         #[arg(long)]
-        profile: PathBuf,
+        profile: Option<PathBuf>,
         /// Three-part asset identifier (share.schema.asset).
         #[arg(value_name = "SHARE.SCHEMA.ASSET")]
         asset: String,
@@ -80,9 +98,9 @@ enum Commands {
     },
     /// Query and decode rows from a Delta or Parquet table (supports Deletion Vectors & Column Mapping).
     Query {
-        /// Path to the .share recipient profile JSON file.
+        /// Path to the .share recipient profile JSON file (or set OPENSHARING_PROFILE).
         #[arg(long)]
-        profile: PathBuf,
+        profile: Option<PathBuf>,
         /// Three-part table identifier (share.schema.table).
         #[arg(value_name = "SHARE.SCHEMA.TABLE")]
         table: String,
@@ -95,6 +113,18 @@ enum Commands {
         /// Maximum number of decoded rows to return.
         #[arg(long)]
         limit: Option<usize>,
+        /// Comma-separated list of columns to project in output.
+        #[arg(long, value_delimiter = ',')]
+        columns: Option<Vec<String>>,
+        /// JSON predicate hint expression passed to the server (e.g. partition equal/and/or JSON).
+        #[arg(long, value_name = "JSON")]
+        predicate_hints: Option<String>,
+        /// Maximum concurrent file downloads during multi-file table reads.
+        #[arg(long, default_value_t = 8)]
+        concurrency: usize,
+        /// Write decoded Arrow batches directly to a Parquet file instead of stdout rows.
+        #[arg(long, value_name = "PATH")]
+        out_parquet: Option<PathBuf>,
         /// Negotiated response format via delta-sharing-capabilities header.
         #[arg(long, value_enum, default_value_t = CliResponseFormat::Delta)]
         format: CliResponseFormat,
@@ -107,9 +137,9 @@ enum Commands {
     },
     /// Query a table's Change Data Feed (GET .../changes).
     Changes {
-        /// Path to the .share recipient profile JSON file.
+        /// Path to the .share recipient profile JSON file (or set OPENSHARING_PROFILE).
         #[arg(long)]
-        profile: PathBuf,
+        profile: Option<PathBuf>,
         /// Three-part table identifier (share.schema.table).
         #[arg(value_name = "SHARE.SCHEMA.TABLE")]
         table: String,
@@ -125,15 +155,33 @@ enum Commands {
         /// Ending RFC3339 timestamp.
         #[arg(long)]
         ending_timestamp: Option<String>,
+        /// Download and decode CDF row changes with `_change_type`, `_commit_version`, and `_commit_timestamp`.
+        #[arg(long)]
+        decode: bool,
+        /// Comma-separated list of columns to project when `--decode` is enabled.
+        #[arg(long, value_delimiter = ',')]
+        columns: Option<Vec<String>>,
+        /// Maximum number of decoded change rows when `--decode` is enabled.
+        #[arg(long)]
+        limit: Option<usize>,
+        /// Maximum concurrent file downloads when `--decode` is enabled.
+        #[arg(long, default_value_t = 8)]
+        concurrency: usize,
+        /// Output rendering format when `--decode` is enabled.
+        #[arg(long, value_enum, default_value_t = QueryOutputFormat::Json)]
+        output: QueryOutputFormat,
+        /// Include internal Delta row-tracking columns when `--decode` is enabled.
+        #[arg(long)]
+        include_internal_columns: bool,
         /// Negotiated response format via delta-sharing-capabilities header.
         #[arg(long, value_enum, default_value_t = CliResponseFormat::Delta)]
         format: CliResponseFormat,
     },
     /// Pull an asset's files via vended temporary credentials (or pre-signed URLs) into --out.
     Pull {
-        /// Path to the .share recipient profile JSON file.
+        /// Path to the .share recipient profile JSON file (or set OPENSHARING_PROFILE).
         #[arg(long)]
-        profile: PathBuf,
+        profile: Option<PathBuf>,
         /// Three-part asset identifier (share.schema.asset).
         #[arg(value_name = "SHARE.SCHEMA.ASSET")]
         asset: String,
@@ -149,9 +197,9 @@ enum Commands {
     },
     /// Mount a governed AgentSkill into a target directory with SHA-256 lockfile verification.
     Mount {
-        /// Path to the .share recipient profile JSON file.
+        /// Path to the .share recipient profile JSON file (or set OPENSHARING_PROFILE).
         #[arg(long)]
-        profile: PathBuf,
+        profile: Option<PathBuf>,
         /// Three-part skill identifier (share.schema.skill).
         #[arg(value_name = "SHARE.SCHEMA.SKILL")]
         skill: String,
@@ -179,9 +227,9 @@ enum Commands {
     },
     /// Capture live OpenSharing v2 protocol traffic into a scrubbed VCR conformance cassette.
     Capture {
-        /// Path to the .share recipient profile JSON file.
+        /// Path to the .share recipient profile JSON file (or set OPENSHARING_PROFILE).
         #[arg(long)]
-        profile: PathBuf,
+        profile: Option<PathBuf>,
         /// Destination path for the scrubbed JSON cassette.
         #[arg(long)]
         out: PathBuf,
@@ -194,9 +242,9 @@ enum Commands {
     },
     /// Fetch an eval/benchmark dataset in memory and append a structured JSONL audit log entry.
     EvalFetch {
-        /// Path to the .share recipient profile JSON file.
+        /// Path to the .share recipient profile JSON file (or set OPENSHARING_PROFILE).
         #[arg(long)]
-        profile: PathBuf,
+        profile: Option<PathBuf>,
         /// Three-part dataset identifier (share.schema.asset).
         #[arg(value_name = "SHARE.SCHEMA.ASSET")]
         dataset: String,
@@ -230,6 +278,14 @@ async fn main() -> ExitCode {
 
 async fn run(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
     match cli.command {
+        Commands::Init {
+            dir,
+            bind,
+            share,
+            force,
+        } => {
+            init_workspace(&dir, &bind, &share, force)?;
+        }
         Commands::Serve { config, bind } => {
             let cfg = SharesFileConfig::from_path(&config)?;
             let base_dir = config
@@ -240,7 +296,8 @@ async fn run(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
             opensharing_server::serve(cfg, base_dir, bind).await?;
         }
         Commands::Ls { profile, target } => {
-            let client = OpenSharingClient::from_profile_path(&profile)?;
+            let profile_path = resolve_profile(profile)?;
+            let client = OpenSharingClient::from_profile_path(&profile_path)?;
             match parse_ls_target(target.as_deref())? {
                 (None, None) => {
                     let shares = client.list_all_shares().await?;
@@ -292,7 +349,8 @@ async fn run(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
             kind,
             version,
         } => {
-            let client = OpenSharingClient::from_profile_path(&profile)?;
+            let profile_path = resolve_profile(profile)?;
+            let client = OpenSharingClient::from_profile_path(&profile_path)?;
             let (share, schema, name) = parse_three_part_name(&asset)?;
             let parsed_kind = AssetKind::parse(&kind)?;
             match parsed_kind {
@@ -346,51 +404,61 @@ async fn run(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
             version,
             timestamp,
             limit,
+            columns,
+            predicate_hints,
+            concurrency,
+            out_parquet,
             format,
             output,
             include_internal_columns,
         } => {
-            let client = OpenSharingClient::from_profile_path(&profile)?;
+            let profile_path = resolve_profile(profile)?;
+            let client = OpenSharingClient::from_profile_path(&profile_path)?;
             let (share, schema, name) = parse_three_part_name(&table)?;
+            let parsed_hints = predicate_hints
+                .as_deref()
+                .map(serde_json::from_str::<serde_json::Value>)
+                .transpose()
+                .map_err(|err| format!("invalid --predicate-hints JSON: {err}"))?;
             let req = TableQueryRequest {
                 version,
                 timestamp,
                 limit_hint: limit.map(|l| l as u64),
+                json_predicate_hints: parsed_hints,
                 ..Default::default()
             };
-            let mut result = client
-                .read_table_rows(&share, &schema, &name, &req, format.into())
-                .await?;
-            if let Some(max_rows) = limit {
-                result.rows.truncate(max_rows);
-            }
-            if !include_internal_columns {
-                for row in &mut result.rows {
-                    if let Some(obj) = row.as_object_mut() {
-                        obj.retain(|k, _| !is_internal_delta_column(k));
-                    }
-                }
-            }
-            match output {
-                QueryOutputFormat::Json => {
-                    let out = serde_json::json!({
-                        "version": result.version,
-                        "responseFormat": result.response_format,
-                        "accessMode": result.access_mode,
-                        "fileCount": result.file_count,
-                        "rowCount": result.rows.len(),
-                        "rows": result.rows,
-                    });
-                    println!("{}", serde_json::to_string_pretty(&out)?);
-                }
-                QueryOutputFormat::Jsonl => {
-                    for row in &result.rows {
-                        println!("{}", serde_json::to_string(row)?);
-                    }
-                }
-                QueryOutputFormat::Table => {
-                    print_rows_ascii_table(&result.rows);
-                }
+            let options = TableReadOptions {
+                columns,
+                concurrency: concurrency.max(1),
+                limit,
+                strip_internal_columns: !include_internal_columns,
+            };
+            if let Some(parquet_path) = out_parquet {
+                let batch_res = client
+                    .read_table_batches(&share, &schema, &name, &req, format.into(), &options)
+                    .await?;
+                let row_count = write_batches_to_parquet(&batch_res.batches, &parquet_path)?;
+                let summary = serde_json::json!({
+                    "outParquet": parquet_path.display().to_string(),
+                    "version": batch_res.version,
+                    "responseFormat": batch_res.response_format,
+                    "accessMode": batch_res.access_mode,
+                    "fileCount": batch_res.file_count,
+                    "rowCount": row_count,
+                });
+                println!("{}", serde_json::to_string_pretty(&summary)?);
+            } else {
+                let result = client
+                    .read_table_rows_with_options(
+                        &share,
+                        &schema,
+                        &name,
+                        &req,
+                        format.into(),
+                        &options,
+                    )
+                    .await?;
+                render_table_read_result(&result, output)?;
             }
         }
         Commands::Changes {
@@ -400,9 +468,16 @@ async fn run(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
             ending_version,
             starting_timestamp,
             ending_timestamp,
+            decode,
+            columns,
+            limit,
+            concurrency,
+            output,
+            include_internal_columns,
             format,
         } => {
-            let client = OpenSharingClient::from_profile_path(&profile)?;
+            let profile_path = resolve_profile(profile)?;
+            let client = OpenSharingClient::from_profile_path(&profile_path)?;
             let (share, schema, name) = parse_three_part_name(&table)?;
             let req = TableChangesRequest {
                 starting_version,
@@ -411,21 +486,34 @@ async fn run(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
                 ending_timestamp,
                 include_historical_metadata: Some(true),
             };
-            let resp = client
-                .query_table_changes(&share, &schema, &name, &req, format.into())
-                .await?;
-            let resolved = resp.resolved_files();
-            let out = serde_json::json!({
-                "share": share,
-                "schema": schema,
-                "table": name,
-                "protocol": resp.protocol,
-                "metadata": resp.metadata,
-                "files": resp.files,
-                "resolvedFiles": resolved,
-                "endStream": resp.end_stream_action,
-            });
-            println!("{}", serde_json::to_string_pretty(&out)?);
+            if decode {
+                let options = TableReadOptions {
+                    columns,
+                    concurrency: concurrency.max(1),
+                    limit,
+                    strip_internal_columns: !include_internal_columns,
+                };
+                let result = client
+                    .read_table_changes_rows(&share, &schema, &name, &req, format.into(), &options)
+                    .await?;
+                render_table_read_result(&result, output)?;
+            } else {
+                let resp = client
+                    .query_table_changes(&share, &schema, &name, &req, format.into())
+                    .await?;
+                let resolved = resp.resolved_files();
+                let out = serde_json::json!({
+                    "share": share,
+                    "schema": schema,
+                    "table": name,
+                    "protocol": resp.protocol,
+                    "metadata": resp.metadata,
+                    "files": resp.files,
+                    "resolvedFiles": resolved,
+                    "endStream": resp.end_stream_action,
+                });
+                println!("{}", serde_json::to_string_pretty(&out)?);
+            }
         }
         Commands::Pull {
             profile,
@@ -434,7 +522,8 @@ async fn run(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
             kind,
             version,
         } => {
-            let client = OpenSharingClient::from_profile_path(&profile)?;
+            let profile_path = resolve_profile(profile)?;
+            let client = OpenSharingClient::from_profile_path(&profile_path)?;
             let (share, schema, name) = parse_three_part_name(&asset)?;
             let parsed_kind = kind.as_deref().map(AssetKind::parse).transpose()?;
             let report = client
@@ -449,7 +538,8 @@ async fn run(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
             lock,
             update_lock,
         } => {
-            let client = OpenSharingClient::from_profile_path(&profile)?;
+            let profile_path = resolve_profile(profile)?;
+            let client = OpenSharingClient::from_profile_path(&profile_path)?;
             let (share, schema, name) = parse_three_part_name(&skill)?;
             let report = client
                 .mount_skill_with_options(
@@ -571,7 +661,8 @@ async fn run(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
             share,
             schema,
         } => {
-            let client = OpenSharingClient::from_profile_path(&profile)?;
+            let profile_path = resolve_profile(profile)?;
+            let client = OpenSharingClient::from_profile_path(&profile_path)?;
             let report = client
                 .capture_conformance_cassette(share.as_deref(), schema.as_deref(), &out)
                 .await?;
@@ -588,7 +679,8 @@ async fn run(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
             audit_log,
             kind,
         } => {
-            let client = OpenSharingClient::from_profile_path(&profile)?;
+            let profile_path = resolve_profile(profile)?;
+            let client = OpenSharingClient::from_profile_path(&profile_path)?;
             let (share, schema, name) = parse_three_part_name(&dataset)?;
             let parsed_kind = kind.as_deref().map(AssetKind::parse).transpose()?;
             let entry = client
@@ -598,6 +690,187 @@ async fn run(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
         }
     }
     Ok(())
+}
+
+fn resolve_profile(cli_profile: Option<PathBuf>) -> Result<PathBuf, Box<dyn std::error::Error>> {
+    if let Some(p) = cli_profile {
+        return Ok(p);
+    }
+    if let Some(env_val) = std::env::var_os("OPENSHARING_PROFILE") {
+        let s = env_val.to_string_lossy().trim().to_string();
+        if !s.is_empty() {
+            return Ok(PathBuf::from(s));
+        }
+    }
+    Err("missing .share profile: pass --profile <PATH> or set OPENSHARING_PROFILE".into())
+}
+
+fn init_workspace(
+    dir: &Path,
+    bind: &str,
+    share: &str,
+    force: bool,
+) -> Result<(), Box<dyn std::error::Error>> {
+    if share.trim().is_empty() {
+        return Err("--share cannot be empty".into());
+    }
+    let data_dir = dir.join("data");
+    let shares_path = dir.join("shares.toml");
+    let profile_path = dir.join("recipient.share");
+    if !force && (shares_path.exists() || profile_path.exists()) {
+        return Err(format!(
+            "refusing to overwrite existing files in {} (pass --force to overwrite)",
+            dir.display()
+        )
+        .into());
+    }
+
+    fs::create_dir_all(&data_dir)?;
+    let signing_secret = format!("{}{}", Uuid::new_v4().simple(), Uuid::new_v4().simple());
+    let bearer_token = format!("{}{}", Uuid::new_v4().simple(), Uuid::new_v4().simple());
+    let share_id = Uuid::new_v4().to_string();
+    let table_id = Uuid::new_v4().to_string();
+
+    let shares_toml = format!(
+        "[server]\n\
+         bind = \"{bind}\"\n\
+         prefix = \"/api/2.0/sharing\"\n\
+         signing_secret = \"{signing_secret}\"\n\
+         credential_ttl_secs = 900\n\
+         \n\
+         [[recipients]]\n\
+         name = \"default-recipient\"\n\
+         bearer_token = \"{bearer_token}\"\n\
+         allowed_shares = [\"{share}\"]\n\
+         \n\
+         [[shares]]\n\
+         name = \"{share}\"\n\
+         id = \"{share_id}\"\n\
+         \n\
+         [[shares.schemas]]\n\
+         name = \"default\"\n\
+         \n\
+         [[shares.schemas.tables]]\n\
+         name = \"demo_table\"\n\
+         id = \"{table_id}\"\n\
+         format = \"delta\"\n\
+         storage_location = \"file://./data\"\n\
+         version = 1\n"
+    );
+    fs::write(&shares_path, shares_toml)?;
+
+    let profile_json = serde_json::json!({
+        "shareCredentialsVersion": 1,
+        "endpoint": format!("http://{bind}/api/2.0/sharing"),
+        "bearerToken": bearer_token,
+        "expirationTime": "2035-01-01T00:00:00Z"
+    });
+    fs::write(
+        &profile_path,
+        format!("{}\n", serde_json::to_string_pretty(&profile_json)?),
+    )?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(&profile_path, fs::Permissions::from_mode(0o600))?;
+    }
+
+    let out = serde_json::json!({
+        "sharesConfig": shares_path.display().to_string(),
+        "profile": profile_path.display().to_string(),
+        "dataDir": data_dir.display().to_string(),
+        "nextSteps": [
+            format!("opensharing serve --config {}", shares_path.display()),
+            format!("opensharing ls --profile {}", profile_path.display()),
+        ]
+    });
+    println!("{}", serde_json::to_string_pretty(&out)?);
+    Ok(())
+}
+
+fn render_table_read_result(
+    result: &opensharing_client::TableReadResult,
+    output: QueryOutputFormat,
+) -> Result<(), Box<dyn std::error::Error>> {
+    match output {
+        QueryOutputFormat::Json => {
+            let out = serde_json::json!({
+                "version": result.version,
+                "responseFormat": result.response_format,
+                "accessMode": result.access_mode,
+                "fileCount": result.file_count,
+                "rowCount": result.rows.len(),
+                "rows": result.rows,
+            });
+            println!("{}", serde_json::to_string_pretty(&out)?);
+        }
+        QueryOutputFormat::Jsonl => {
+            for row in &result.rows {
+                println!("{}", serde_json::to_string(row)?);
+            }
+        }
+        QueryOutputFormat::Table => {
+            print_rows_ascii_table(&result.rows);
+        }
+        QueryOutputFormat::Csv => {
+            print!("{}", format_rows_as_csv(&result.rows));
+        }
+    }
+    Ok(())
+}
+
+fn collect_row_columns(rows: &[serde_json::Value]) -> Vec<String> {
+    let mut cols = Vec::new();
+    let mut seen = BTreeSet::new();
+    for row in rows {
+        if let Some(obj) = row.as_object() {
+            for key in obj.keys() {
+                if seen.insert(key.clone()) {
+                    cols.push(key.clone());
+                }
+            }
+        }
+    }
+    cols
+}
+
+fn escape_csv_field(field: &str) -> String {
+    if field.contains([',', '"', '\n', '\r']) {
+        format!("\"{}\"", field.replace('"', "\"\""))
+    } else {
+        field.to_string()
+    }
+}
+
+fn format_rows_as_csv(rows: &[serde_json::Value]) -> String {
+    if rows.is_empty() {
+        return String::new();
+    }
+    let cols = collect_row_columns(rows);
+    if cols.is_empty() {
+        return String::new();
+    }
+    let mut out = String::new();
+    let header: Vec<String> = cols.iter().map(|c| escape_csv_field(c)).collect();
+    out.push_str(&header.join(","));
+    out.push('\n');
+    for row in rows {
+        let obj = row.as_object();
+        let line: Vec<String> = cols
+            .iter()
+            .map(|c| {
+                let raw = match obj.and_then(|m| m.get(c)) {
+                    None | Some(serde_json::Value::Null) => String::new(),
+                    Some(serde_json::Value::String(s)) => s.clone(),
+                    Some(other) => other.to_string(),
+                };
+                escape_csv_field(&raw)
+            })
+            .collect();
+        out.push_str(&line.join(","));
+        out.push('\n');
+    }
+    out
 }
 
 fn format_cell(val: Option<&serde_json::Value>) -> String {
@@ -614,17 +887,7 @@ fn print_rows_ascii_table(rows: &[serde_json::Value]) {
         return;
     }
 
-    let mut cols: Vec<String> = Vec::new();
-    let mut seen: BTreeSet<String> = BTreeSet::new();
-    for row in rows {
-        if let Some(obj) = row.as_object() {
-            for key in obj.keys() {
-                if seen.insert(key.clone()) {
-                    cols.push(key.clone());
-                }
-            }
-        }
-    }
+    let cols = collect_row_columns(rows);
     if cols.is_empty() {
         println!("({} rows)", rows.len());
         return;

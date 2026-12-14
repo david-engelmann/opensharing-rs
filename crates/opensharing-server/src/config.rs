@@ -33,11 +33,11 @@ pub struct SharesFileConfig {
     pub shares: Vec<ShareConfig>,
 }
 
-/// Optional S3 / Cloudflare R2 / MinIO object-store backend configuration.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+/// Optional S3 / Cloudflare R2 / MinIO / Azure ADLS / GCP GCS object-store backend configuration.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct StorageBackendConfig {
     pub name: String,
-    /// `"s3"`, `"r2"`, or `"minio"`
+    /// `"s3"`, `"r2"`, `"minio"`, `"azure"`, or `"gcs"`
     pub kind: String,
     pub bucket: String,
     pub region: Option<String>,
@@ -45,17 +45,28 @@ pub struct StorageBackendConfig {
     pub access_key_id_env: Option<String>,
     pub secret_access_key_env: Option<String>,
     pub session_token_env: Option<String>,
+    /// Azure storage account name (`kind = "azure"`).
+    pub account_name: Option<String>,
+    /// Environment variable holding an Azure SAS token (`kind = "azure"`).
+    pub sas_token_env: Option<String>,
+    /// Environment variable holding an Azure storage account access key (`kind = "azure"`).
+    pub access_key_env: Option<String>,
+    /// Environment variable pointing to a GCP service account JSON path (`kind = "gcs"`).
+    pub service_account_path_env: Option<String>,
     #[serde(default)]
     pub allow_http: bool,
 }
 
 /// HTTP server and credential-signing settings.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct ServerConfig {
     pub bind: String,
     #[serde(default = "default_prefix")]
     pub prefix: String,
+    #[serde(default)]
     pub signing_secret: String,
+    #[serde(default)]
+    pub signing_secret_env: Option<String>,
     #[serde(default = "default_ttl_secs")]
     pub credential_ttl_secs: u64,
 }
@@ -69,10 +80,13 @@ fn default_ttl_secs() -> u64 {
 }
 
 /// Bearer-token recipient ACL entry.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct RecipientConfig {
     pub name: String,
+    #[serde(default)]
     pub bearer_token: String,
+    #[serde(default)]
+    pub bearer_token_env: Option<String>,
     #[serde(default)]
     pub allowed_shares: Vec<String>,
 }
@@ -236,9 +250,14 @@ impl SharesFileConfig {
 
     /// Validates server config, recipient ACLs, and every declared asset.
     pub fn validate(&self) -> Result<(), ServerError> {
-        if self.server.signing_secret.trim().is_empty() {
+        let has_signing_env = self
+            .server
+            .signing_secret_env
+            .as_deref()
+            .is_some_and(|s| !s.trim().is_empty());
+        if self.server.signing_secret.trim().is_empty() && !has_signing_env {
             return Err(ServerError::Config(
-                "server.signing_secret cannot be empty".to_string(),
+                "server.signing_secret or server.signing_secret_env must be configured".to_string(),
             ));
         }
         if self.server.credential_ttl_secs == 0 {
@@ -251,10 +270,31 @@ impl SharesFileConfig {
                 "server.prefix must start with '/'".to_string(),
             ));
         }
-        for recipient in &self.recipients {
-            if recipient.bearer_token.trim().is_empty() {
+        for backend in &self.storage_backends {
+            if !matches!(
+                backend.kind.to_ascii_lowercase().as_str(),
+                "s3" | "r2" | "minio" | "azure" | "gcs"
+            ) {
                 return Err(ServerError::Config(format!(
-                    "recipient '{}' bearer_token cannot be empty",
+                    "storage_backends '{}' unsupported kind '{}' (expected s3, r2, minio, azure, or gcs)",
+                    backend.name, backend.kind
+                )));
+            }
+            if backend.bucket.trim().is_empty() {
+                return Err(ServerError::Config(format!(
+                    "storage_backends '{}' bucket/container cannot be empty",
+                    backend.name
+                )));
+            }
+        }
+        for recipient in &self.recipients {
+            let has_tok_env = recipient
+                .bearer_token_env
+                .as_deref()
+                .is_some_and(|s| !s.trim().is_empty());
+            if recipient.bearer_token.trim().is_empty() && !has_tok_env {
+                return Err(ServerError::Config(format!(
+                    "recipient '{}' bearer_token or bearer_token_env must be configured",
                     recipient.name
                 )));
             }

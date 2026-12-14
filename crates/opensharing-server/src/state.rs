@@ -6,6 +6,7 @@ use opensharing_proto::{
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::RwLock;
 
 /// Recipient ACL entry storing only the fixed-length SHA-256 digest of the bearer token.
@@ -84,6 +85,49 @@ pub struct ShareRecord {
     pub schema_index: HashMap<String, usize>,
 }
 
+/// Prometheus-compatible atomic counters tracked by [`AppState`].
+#[derive(Debug, Default)]
+pub struct ServerMetrics {
+    pub requests_total: AtomicU64,
+    pub auth_failures_total: AtomicU64,
+    pub table_queries_total: AtomicU64,
+    pub table_changes_total: AtomicU64,
+    pub credential_vends_total: AtomicU64,
+    pub storage_bytes_served_total: AtomicU64,
+}
+
+impl ServerMetrics {
+    /// Formats metrics in Prometheus text exposition format (`0.0.4`).
+    pub fn render_prometheus(&self) -> String {
+        format!(
+            "# HELP opensharing_requests_total Total authenticated OpenSharing protocol requests.\n\
+             # TYPE opensharing_requests_total counter\n\
+             opensharing_requests_total {}\n\
+             # HELP opensharing_auth_failures_total Total failed bearer or scoped storage auth attempts.\n\
+             # TYPE opensharing_auth_failures_total counter\n\
+             opensharing_auth_failures_total {}\n\
+             # HELP opensharing_table_queries_total Total table snapshot queries executed.\n\
+             # TYPE opensharing_table_queries_total counter\n\
+             opensharing_table_queries_total {}\n\
+             # HELP opensharing_table_changes_total Total table Change Data Feed queries executed.\n\
+             # TYPE opensharing_table_changes_total counter\n\
+             opensharing_table_changes_total {}\n\
+             # HELP opensharing_credential_vends_total Total temporary credential vend requests served.\n\
+             # TYPE opensharing_credential_vends_total counter\n\
+             opensharing_credential_vends_total {}\n\
+             # HELP opensharing_storage_bytes_served_total Total storage object bytes streamed to clients.\n\
+             # TYPE opensharing_storage_bytes_served_total counter\n\
+             opensharing_storage_bytes_served_total {}\n",
+            self.requests_total.load(Ordering::Relaxed),
+            self.auth_failures_total.load(Ordering::Relaxed),
+            self.table_queries_total.load(Ordering::Relaxed),
+            self.table_changes_total.load(Ordering::Relaxed),
+            self.credential_vends_total.load(Ordering::Relaxed),
+            self.storage_bytes_served_total.load(Ordering::Relaxed),
+        )
+    }
+}
+
 /// Shared Axum server state holding validated metadata, hashed recipient ACLs, and scoped storages.
 pub struct AppState {
     pub signing_secret: String,
@@ -94,6 +138,7 @@ pub struct AppState {
     pub shares: Vec<ShareRecord>,
     pub share_index: HashMap<String, usize>,
     pub storage_scopes: HashMap<String, AssetStorage>,
+    pub metrics: ServerMetrics,
 }
 
 impl AppState {
@@ -355,21 +400,61 @@ impl AppState {
             }
         };
 
-        let recipients = config
-            .recipients
-            .into_iter()
-            .map(|r| {
-                let digest: [u8; 32] = Sha256::digest(r.bearer_token.as_bytes()).into();
-                HashedRecipient {
-                    name: r.name,
-                    token_sha256: digest,
-                    allowed_shares: r.allowed_shares,
+        let resolved_signing_secret = if let Some(ref env_name) = config.server.signing_secret_env {
+            let name = env_name.trim();
+            if !name.is_empty() {
+                let val = std::env::var(name).map_err(|_| {
+                        ServerError::Config(format!(
+                            "environment variable '{name}' referenced by server.signing_secret_env is not set"
+                        ))
+                    })?;
+                if val.trim().is_empty() {
+                    return Err(ServerError::Config(format!(
+                            "environment variable '{name}' referenced by server.signing_secret_env cannot be empty"
+                        )));
                 }
-            })
-            .collect();
+                val
+            } else {
+                config.server.signing_secret
+            }
+        } else {
+            config.server.signing_secret
+        };
+
+        let mut recipients = Vec::with_capacity(config.recipients.len());
+        for r in config.recipients {
+            let resolved_token = if let Some(ref env_name) = r.bearer_token_env {
+                let name = env_name.trim();
+                if !name.is_empty() {
+                    let val = std::env::var(name).map_err(|_| {
+                        ServerError::Config(format!(
+                            "environment variable '{name}' referenced by recipient '{}' bearer_token_env is not set",
+                            r.name
+                        ))
+                    })?;
+                    if val.trim().is_empty() {
+                        return Err(ServerError::Config(format!(
+                            "environment variable '{name}' referenced by recipient '{}' bearer_token_env cannot be empty",
+                            r.name
+                        )));
+                    }
+                    val
+                } else {
+                    r.bearer_token
+                }
+            } else {
+                r.bearer_token
+            };
+            let digest: [u8; 32] = Sha256::digest(resolved_token.as_bytes()).into();
+            recipients.push(HashedRecipient {
+                name: r.name,
+                token_sha256: digest,
+                allowed_shares: r.allowed_shares,
+            });
+        }
 
         Ok(Self {
-            signing_secret: config.server.signing_secret,
+            signing_secret: resolved_signing_secret,
             credential_ttl_secs: config.server.credential_ttl_secs,
             prefix: normalized_prefix,
             public_base_url: RwLock::new(None),
@@ -377,6 +462,7 @@ impl AppState {
             shares,
             share_index,
             storage_scopes,
+            metrics: ServerMetrics::default(),
         })
     }
 

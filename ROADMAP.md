@@ -97,3 +97,21 @@ Target cloud budget: ~\$35 (per `DATABRICKS_CAPTURE.md`).
 - [x] Run `cargo audit` and `cargo deny check` with `deny.toml` and wire them into `.github/workflows/ci.yml`.
 - [x] Package crates (`cargo package --workspace --allow-dirty --no-verify`), add `Dockerfile`, and configure tag-triggered `.github/workflows/release.yml` with `rust-lang/crates-io-auth-action@v1` OIDC Trusted Publishing (`release` environment, dependency-ordered publish + fallback secret).
 - [x] Push to GitHub, publish `0.1.0` crates on crates.io, configure OIDC Trusted Publishing (`release.yml`, environment `release`), tag `v0.1.0` with release binaries, and pass GitHub Actions CI + Release workflows.
+
+---
+
+## 5. Milestone 4 — `v0.2.0` Production Lakehouse & Zero-Copy Arrow (`[x] Complete`)
+
+- [x] **Zero-copy Arrow & concurrent client reads (`opensharing-client`):** `read_table_batches`, `read_table_changes_batches`, `read_table_changes_rows`, `TableReadOptions` (`concurrency`, `columns`, `limit`), `delta.columnMapping.mode = "id"` + nested `Struct` remapping, typed partition column injection, internal Delta row-tracking `RecordBatch` stripping, and Parquet export (`write_batches_to_parquet`).
+- [x] **Native Delta `_delta_log` server (`opensharing-server`):** Parse `_delta_log/<version>.json` directly for snapshots, time-travel versions/timestamps, inline/external Deletion Vectors, and `cdc`/`add`/`remove` Change Data Feed without manual `schema_string` or `history` config.
+- [x] **Production config, cloud backends & observability (`opensharing-server`):** `signing_secret_env`, `bearer_token_env`, Azure ADLS (`abfs`/`abfss`/`az`) & GCP GCS (`gs`) `[[storage_backends]]`, and Prometheus `GET /metrics`.
+- [x] **Power-user CLI (`opensharing-cli`):** `opensharing init`, `OPENSHARING_PROFILE` env fallback, `query --columns --predicate-hints --concurrency --out-parquet --output csv`, and `changes --decode`.
+
+---
+
+## 6. Milestone 5 — `v0.3.0+` Ecosystem & Enterprise Scale (`[ ] Planned`)
+
+- [ ] **Query Engine & Language Bindings:** Apache DataFusion `TableProvider` crate (`opensharing-datafusion`) and Python/Polars native PyO3 extension using `opensharing-client`'s zero-copy Arrow `RecordBatch` pipeline.
+- [ ] **Open Formats & Deletion/Equality Vectors:** Apache Iceberg metadata/manifest table reader alongside Delta Parquet + v2 checkpoint Parquet log compaction support.
+- [ ] **Dynamic Cloud Credential Vending:** Live AWS STS `AssumeRole`, Cloudflare R2 scoped token minting, and Azure ADLS User Delegation SAS minting in `opensharing-server`.
+- [ ] **Container & Observability Scale:** Multi-arch (`linux/amd64` + `linux/arm64`) GHCR container images and OpenTelemetry trace/metric export.

@@ -1,12 +1,16 @@
 use crate::cache::CredentialCache;
 use crate::cloud_storage::{build_scoped_cloud_store, fetch_cloud_object, list_cloud_objects};
 use crate::delta_reader::{
-    batches_to_json_rows, decode_external_dv_slice, decode_inline_dv,
-    read_parquet_with_delta_features, resolve_external_dv_location,
+    append_cdf_metadata_columns, batches_to_json_rows, decode_external_dv_slice, decode_inline_dv,
+    read_parquet_with_options, resolve_external_dv_location,
+    strip_internal_delta_columns_from_batch,
 };
 use crate::error::ClientError;
+use arrow_array::RecordBatch;
+use arrow_schema::SchemaRef;
 use bytes::Bytes;
 use chrono::Utc;
+use futures::stream::{self, StreamExt};
 use opensharing_proto::vcr::{
     scrub_cassette, VcrCassette, VcrInteraction, VcrRequest, VcrResponse,
 };
@@ -106,6 +110,38 @@ impl ResponseFormatMode {
             Self::Parquet => PARQUET_CAPABILITIES,
         }
     }
+}
+
+/// Options controlling Arrow/row table & Change Data Feed reads.
+#[derive(Debug, Clone)]
+pub struct TableReadOptions {
+    pub columns: Option<Vec<String>>,
+    pub concurrency: usize,
+    pub limit: Option<usize>,
+    pub strip_internal_columns: bool,
+}
+
+impl Default for TableReadOptions {
+    fn default() -> Self {
+        Self {
+            columns: None,
+            concurrency: 8,
+            limit: None,
+            strip_internal_columns: true,
+        }
+    }
+}
+
+/// Zero-copy Arrow [`RecordBatch`]es returned by [`OpenSharingClient::read_table_batches`]
+/// and [`OpenSharingClient::read_table_changes_batches`].
+#[derive(Debug, Clone)]
+pub struct TableBatchesResult {
+    pub version: Option<i64>,
+    pub response_format: String,
+    pub access_mode: String,
+    pub file_count: usize,
+    pub schema: Option<SchemaRef>,
+    pub batches: Vec<RecordBatch>,
 }
 
 /// Decoded table rows returned by [`OpenSharingClient::read_table_rows`].
@@ -548,6 +584,22 @@ impl OpenSharingClient {
         request: &TableChangesRequest,
         mode: ResponseFormatMode,
     ) -> Result<TableQueryResponse, ClientError> {
+        let (resp, _) = self
+            .query_table_changes_with_mode(share, schema, table, request, mode)
+            .await?;
+        Ok(resp)
+    }
+
+    /// Queries a table's Change Data Feed (`GET .../changes`), returning both parsed NDJSON
+    /// and the optional `Delta-Table-Version` response header.
+    pub async fn query_table_changes_with_mode(
+        &self,
+        share: &str,
+        schema: &str,
+        table: &str,
+        request: &TableChangesRequest,
+        mode: ResponseFormatMode,
+    ) -> Result<(TableQueryResponse, Option<i64>), ClientError> {
         let (share, schema, table) = (
             encode_segment(share),
             encode_segment(schema),
@@ -581,8 +633,187 @@ impl OpenSharingClient {
         let resp = self
             .send_authed_with_headers(Method::GET, url, None, headers)
             .await?;
+        let version = resp
+            .headers()
+            .get("Delta-Table-Version")
+            .and_then(|v| v.to_str().ok())
+            .and_then(|s| s.parse::<i64>().ok());
         let text = resp.text().await?;
-        Ok(parse_ndjson(&text)?)
+        Ok((parse_ndjson(&text)?, version))
+    }
+
+    async fn fetch_and_decode_resolved_file(
+        &self,
+        file: &opensharing_proto::ResolvedTableFile,
+        table_location: Option<&str>,
+        schema_string: &str,
+        col_mapping: Option<&str>,
+        columns: Option<&[String]>,
+    ) -> Result<Vec<RecordBatch>, ClientError> {
+        let dv_treemap = match file.deletion_vector {
+            Some(ref dv) => match dv.storage_type.as_str() {
+                "i" => Some(decode_inline_dv(&dv.path_or_inline_dv)?),
+                "p" | "u" => {
+                    let dv_loc = resolve_external_dv_location(dv, table_location)?;
+                    if dv_loc.starts_with("http://") || dv_loc.starts_with("https://") {
+                        let dv_bytes = self.fetch_signed_url(&dv_loc).await?;
+                        let size = usize::try_from(dv.size_in_bytes).unwrap_or(0);
+                        Some(decode_external_dv_slice(
+                            &dv_bytes,
+                            dv.offset.unwrap_or(0).max(0) as u64,
+                            size,
+                        )?)
+                    } else {
+                        return Err(ClientError::Other(format!(
+                            "external deletion vector '{dv_loc}' requires HTTPS URL or dir credentials"
+                        )));
+                    }
+                }
+                other => {
+                    return Err(ClientError::Other(format!(
+                        "unsupported deletionVector storageType '{other}'"
+                    )));
+                }
+            },
+            None => None,
+        };
+
+        let parquet_bytes = Bytes::from(self.fetch_signed_url(&file.url).await?);
+        read_parquet_with_options(
+            parquet_bytes,
+            dv_treemap.as_ref(),
+            schema_string,
+            col_mapping,
+            &file.partition_values,
+            columns,
+        )
+    }
+
+    fn finalize_batches(
+        mut decoded_by_idx: Vec<(usize, Vec<RecordBatch>)>,
+        limit: Option<usize>,
+    ) -> (Option<SchemaRef>, Vec<RecordBatch>) {
+        decoded_by_idx.sort_by_key(|(idx, _)| *idx);
+        let mut batches = Vec::new();
+        let mut remaining = limit;
+        for (_, file_batches) in decoded_by_idx {
+            for batch in file_batches {
+                if let Some(rem) = remaining {
+                    if rem == 0 {
+                        break;
+                    }
+                    if batch.num_rows() > rem {
+                        batches.push(batch.slice(0, rem));
+                        remaining = Some(0);
+                        break;
+                    }
+                    remaining = Some(rem - batch.num_rows());
+                }
+                batches.push(batch);
+            }
+            if remaining == Some(0) {
+                break;
+            }
+        }
+        let schema = batches.first().map(|b| b.schema());
+        (schema, batches)
+    }
+
+    /// Reads and decodes table files concurrently into Arrow [`RecordBatch`]es without converting
+    /// to intermediate JSON objects.
+    pub async fn read_table_batches(
+        &self,
+        share: &str,
+        schema: &str,
+        table: &str,
+        request: &TableQueryRequest,
+        mode: ResponseFormatMode,
+        options: &TableReadOptions,
+    ) -> Result<TableBatchesResult, ClientError> {
+        let (query, version) = self
+            .query_table_with_mode(share, schema, table, request, mode)
+            .await?;
+        let schema_string = query.effective_schema_string().to_string();
+        let col_mapping = query.column_mapping_mode().map(str::to_string);
+        let table_location = query.metadata.location.clone();
+        let resolved: Vec<_> = query
+            .resolved_files()
+            .into_iter()
+            .filter(|f| f.change_type != TableChangeType::Remove)
+            .collect();
+        let file_count = resolved.len();
+        let concurrency = options.concurrency.max(1);
+        let cols = options.columns.as_deref();
+        let strip_internal = options.strip_internal_columns;
+
+        let results: Vec<Result<(usize, Vec<RecordBatch>), ClientError>> =
+            stream::iter(resolved.into_iter().enumerate())
+                .map(|(idx, file)| {
+                    let schema_str = &schema_string;
+                    let col_map = col_mapping.as_deref();
+                    let tbl_loc = table_location.as_deref();
+                    async move {
+                        let mut batches = self
+                            .fetch_and_decode_resolved_file(
+                                &file, tbl_loc, schema_str, col_map, cols,
+                            )
+                            .await?;
+                        if strip_internal {
+                            batches = batches
+                                .into_iter()
+                                .map(|b| strip_internal_delta_columns_from_batch(b, schema_str))
+                                .collect::<Result<Vec<_>, _>>()?;
+                        }
+                        Ok((idx, batches))
+                    }
+                })
+                .buffer_unordered(concurrency)
+                .collect()
+                .await;
+
+        let mut indexed = Vec::with_capacity(results.len());
+        for res in results {
+            indexed.push(res?);
+        }
+        let effective_limit = options
+            .limit
+            .or_else(|| request.limit_hint.map(|h| h as usize));
+        let (arrow_schema, batches) = Self::finalize_batches(indexed, effective_limit);
+
+        Ok(TableBatchesResult {
+            version,
+            response_format: match mode {
+                ResponseFormatMode::Delta => "delta".to_string(),
+                ResponseFormatMode::Parquet => "parquet".to_string(),
+            },
+            access_mode: "url".to_string(),
+            file_count,
+            schema: arrow_schema,
+            batches,
+        })
+    }
+
+    /// Reads and decodes table rows with custom read options (`columns`, `concurrency`, `limit`).
+    pub async fn read_table_rows_with_options(
+        &self,
+        share: &str,
+        schema: &str,
+        table: &str,
+        request: &TableQueryRequest,
+        mode: ResponseFormatMode,
+        options: &TableReadOptions,
+    ) -> Result<TableReadResult, ClientError> {
+        let batch_res = self
+            .read_table_batches(share, schema, table, request, mode, options)
+            .await?;
+        let rows = batches_to_json_rows(&batch_res.batches)?;
+        Ok(TableReadResult {
+            version: batch_res.version,
+            response_format: batch_res.response_format,
+            access_mode: batch_res.access_mode,
+            file_count: batch_res.file_count,
+            rows,
+        })
     }
 
     /// Reads and decodes table rows (Parquet + Deletion Vectors + Column Mapping) into JSON objects.
@@ -594,74 +825,142 @@ impl OpenSharingClient {
         request: &TableQueryRequest,
         mode: ResponseFormatMode,
     ) -> Result<TableReadResult, ClientError> {
+        self.read_table_rows_with_options(
+            share,
+            schema,
+            table,
+            request,
+            mode,
+            &TableReadOptions {
+                strip_internal_columns: false,
+                ..TableReadOptions::default()
+            },
+        )
+        .await
+    }
+
+    /// Reads and decodes a table's Change Data Feed (`GET .../changes`) into Arrow [`RecordBatch`]es,
+    /// attaching `_change_type`, `_commit_version`, and `_commit_timestamp`.
+    pub async fn read_table_changes_batches(
+        &self,
+        share: &str,
+        schema: &str,
+        table: &str,
+        request: &TableChangesRequest,
+        mode: ResponseFormatMode,
+        options: &TableReadOptions,
+    ) -> Result<TableBatchesResult, ClientError> {
         let (query, version) = self
-            .query_table_with_mode(share, schema, table, request, mode)
+            .query_table_changes_with_mode(share, schema, table, request, mode)
             .await?;
         let schema_string = query.effective_schema_string().to_string();
         let col_mapping = query.column_mapping_mode().map(str::to_string);
+        let table_location = query.metadata.location.clone();
         let resolved = query.resolved_files();
+        let file_count = resolved.len();
+        let concurrency = options.concurrency.max(1);
+        let req_cols = options.columns.as_deref();
+        let strip_internal = options.strip_internal_columns;
 
-        let mut all_rows = Vec::new();
-        for file in &resolved {
-            if file.change_type == TableChangeType::Remove {
-                continue;
-            }
-            let dv_treemap = match file.deletion_vector {
-                Some(ref dv) => match dv.storage_type.as_str() {
-                    "i" => Some(decode_inline_dv(&dv.path_or_inline_dv)?),
-                    "p" | "u" => {
-                        let dv_loc =
-                            resolve_external_dv_location(dv, query.metadata.location.as_deref())?;
-                        if dv_loc.starts_with("http://") || dv_loc.starts_with("https://") {
-                            let dv_bytes = self.fetch_signed_url(&dv_loc).await?;
-                            let size = usize::try_from(dv.size_in_bytes).unwrap_or(0);
-                            Some(decode_external_dv_slice(
-                                &dv_bytes,
-                                dv.offset.unwrap_or(0).max(0) as u64,
-                                size,
-                            )?)
-                        } else {
-                            return Err(ClientError::Other(format!(
-                                "external deletion vector '{dv_loc}' requires HTTPS URL or dir credentials"
-                            )));
+        let results: Vec<Result<(usize, Vec<RecordBatch>), ClientError>> =
+            stream::iter(resolved.into_iter().enumerate())
+                .map(|(idx, file)| {
+                    let schema_str = &schema_string;
+                    let col_map = col_mapping.as_deref();
+                    let tbl_loc = table_location.as_deref();
+                    async move {
+                        let raw_batches = self
+                            .fetch_and_decode_resolved_file(
+                                &file, tbl_loc, schema_str, col_map, None,
+                            )
+                            .await?;
+                        let default_ct = match file.change_type {
+                            TableChangeType::Add => "insert",
+                            TableChangeType::Remove => "delete",
+                            TableChangeType::Cdf => "insert",
+                        };
+                        let mut out = Vec::with_capacity(raw_batches.len());
+                        for mut batch in raw_batches {
+                            if strip_internal {
+                                batch = strip_internal_delta_columns_from_batch(batch, schema_str)?;
+                            }
+                            let mut cdf_batch = append_cdf_metadata_columns(
+                                &batch,
+                                default_ct,
+                                file.version,
+                                file.timestamp,
+                            )?;
+                            if let Some(cols) = req_cols {
+                                let cdf_schema = cdf_batch.schema();
+                                let mut indices = Vec::with_capacity(cols.len());
+                                for col in cols {
+                                    let Some(pos) =
+                                        cdf_schema.fields().iter().position(|f| f.name() == col)
+                                    else {
+                                        let available: Vec<&str> = cdf_schema
+                                            .fields()
+                                            .iter()
+                                            .map(|f| f.name().as_str())
+                                            .collect();
+                                        return Err(ClientError::Other(format!(
+                                            "requested column '{col}' not found (available: {})",
+                                            available.join(", ")
+                                        )));
+                                    };
+                                    indices.push(pos);
+                                }
+                                cdf_batch = cdf_batch.project(&indices).map_err(|err| {
+                                    ClientError::Other(format!("column projection error: {err}"))
+                                })?;
+                            }
+                            out.push(cdf_batch);
                         }
+                        Ok((idx, out))
                     }
-                    other => {
-                        return Err(ClientError::Other(format!(
-                            "unsupported deletionVector storageType '{other}'"
-                        )));
-                    }
-                },
-                None => None,
-            };
+                })
+                .buffer_unordered(concurrency)
+                .collect()
+                .await;
 
-            let parquet_bytes = Bytes::from(self.fetch_signed_url(&file.url).await?);
-            let batches = read_parquet_with_delta_features(
-                parquet_bytes,
-                dv_treemap.as_ref(),
-                &schema_string,
-                col_mapping.as_deref(),
-                &file.partition_values,
-            )?;
-            let mut rows = batches_to_json_rows(&batches)?;
-            all_rows.append(&mut rows);
-            if let Some(limit) = request.limit_hint {
-                if all_rows.len() >= limit as usize {
-                    all_rows.truncate(limit as usize);
-                    break;
-                }
-            }
+        let mut indexed = Vec::with_capacity(results.len());
+        for res in results {
+            indexed.push(res?);
         }
+        let (arrow_schema, batches) = Self::finalize_batches(indexed, options.limit);
 
-        Ok(TableReadResult {
+        Ok(TableBatchesResult {
             version,
             response_format: match mode {
                 ResponseFormatMode::Delta => "delta".to_string(),
                 ResponseFormatMode::Parquet => "parquet".to_string(),
             },
             access_mode: "url".to_string(),
-            file_count: resolved.len(),
-            rows: all_rows,
+            file_count,
+            schema: arrow_schema,
+            batches,
+        })
+    }
+
+    /// Reads and decodes a table's Change Data Feed (`GET .../changes`) into JSON row objects.
+    pub async fn read_table_changes_rows(
+        &self,
+        share: &str,
+        schema: &str,
+        table: &str,
+        request: &TableChangesRequest,
+        mode: ResponseFormatMode,
+        options: &TableReadOptions,
+    ) -> Result<TableReadResult, ClientError> {
+        let batch_res = self
+            .read_table_changes_batches(share, schema, table, request, mode, options)
+            .await?;
+        let rows = batches_to_json_rows(&batch_res.batches)?;
+        Ok(TableReadResult {
+            version: batch_res.version,
+            response_format: batch_res.response_format,
+            access_mode: batch_res.access_mode,
+            file_count: batch_res.file_count,
+            rows,
         })
     }
 

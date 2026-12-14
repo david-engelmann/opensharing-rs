@@ -12,7 +12,7 @@ keywords.workspace = true
 categories.workspace = true
 
 [dependencies]
-opensharing-proto = { version = "0.1.0", path = "../opensharing-proto" }
+opensharing-proto = { version = "0.2.0", path = "../opensharing-proto" }
 reqwest.workspace = true
 serde.workspace = true
 serde_json.workspace = true

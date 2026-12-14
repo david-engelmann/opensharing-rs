@@ -39,13 +39,16 @@ pub use cache::CredentialCache;
 pub use client::{
     parse_ls_target, parse_three_part_name, verify_lockfile, CaptureReport, EvalAuditEntry,
     MountOptions, MountReport, OpenSharingClient, ProtoCheckResult, ProviderCapabilities,
-    PullReport, ResponseFormatMode, TableReadResult, VerifyReport,
+    PullReport, ResponseFormatMode, TableBatchesResult, TableReadOptions, TableReadResult,
+    VerifyReport,
 };
 pub use cloud_storage::build_scoped_cloud_store;
 pub use delta_reader::{
-    batches_to_json_rows, decode_deletion_vector_bytes, decode_external_dv_slice, decode_inline_dv,
-    is_internal_delta_column, parse_column_mapping, read_parquet_with_delta_features,
-    resolve_external_dv_location, strip_internal_delta_columns,
+    append_cdf_metadata_columns, batches_to_json_rows, decode_deletion_vector_bytes,
+    decode_external_dv_slice, decode_inline_dv, is_internal_delta_column, parse_column_id_mapping,
+    parse_column_mapping, parse_column_types, read_parquet_with_delta_features,
+    read_parquet_with_options, resolve_external_dv_location, strip_internal_delta_columns,
+    strip_internal_delta_columns_from_batch, write_batches_to_parquet,
 };
 pub use error::ClientError;
 
