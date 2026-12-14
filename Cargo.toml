@@ -44,7 +44,7 @@ parquet = { version = "59", default-features = false, features = ["arrow", "snap
 arrow-array = "59"
 arrow-schema = "59"
 arrow-select = "59"
-arrow-json = "59"
+arrow-json = "60"
 roaring = "0.11"
 z85 = "3"
 crc32fast = "1"
