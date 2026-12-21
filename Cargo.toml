@@ -37,7 +37,7 @@ tempfile = "3"
 hmac = "0.13"
 subtle = "2"
 futures = "0.3"
-base64 = "0.22"
+base64 = "0.23"
 regex = "1"
 percent-encoding = "2"
 parquet = { version = "60", default-features = false, features = ["arrow", "snap", "zstd", "lz4", "brotli", "flate2-zlib-rs"] }
