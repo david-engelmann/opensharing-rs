@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 544" width="960" height="544" role="img" aria-label="opensharing CLI live terminal demo: Delta table query, AgentSkill mount with SHA-256 lockfile, and full provider verification">
+  <defs>
+    <linearGradient id="bgGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0D1117"/>
+      <stop offset="100%" stop-color="#090D16"/>
+    </linearGradient>
+    <linearGradient id="titleBar" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1E2430"/>
+      <stop offset="100%" stop-color="#161B22"/>
+    </linearGradient>
+    <style>
+      .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; }
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+    </style>
+  </defs>
+
+  <!-- Outer shadow frame -->
+  <rect x="0" y="0" width="960" height="544" rx="14" fill="url(#bgGlow)"/>
+  <rect x="0.75" y="0.75" width="958.5" height="542.5" rx="13.25" fill="none" stroke="#30363D" stroke-width="1.5"/>
+
+  <!-- macOS Titlebar -->
+  <path d="M 1 14 Q 1 1 14 1 L 946 1 Q 959 1 959 14 L 959 42 L 1 42 Z" fill="url(#titleBar)"/>
+  <line x1="1" y1="42" x2="959" y2="42" stroke="#30363D" stroke-width="1"/>
+  <circle cx="24" cy="21" r="6" fill="#FF5F56"/>
+  <circle cx="44" cy="21" r="6" fill="#FFBD2E"/>
+  <circle cx="64" cy="21" r="6" fill="#27C93F"/>
+  <text x="480" y="25" text-anchor="middle" class="sans" font-size="12.5" font-weight="500" fill="#94A3B8">opensharing — zsh — zero-copy lakehouse &amp; governed skills</text>
+  <rect x="870" y="11" width="70" height="20" rx="10" fill="#0F172A" stroke="#F97316" stroke-opacity="0.6"/>
+  <text x="905" y="25" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#FB923C">v0.3.0</text>
+
+  <!-- Command 1: query -->
+  <text x="28" y="76" class="mono" font-size="13.2" fill="#F97316">❯</text>
+  <text x="46" y="76" class="mono" font-size="13.2" fill="#F8FAFC" font-weight="600">opensharing query</text>
+  <text x="196" y="76" class="mono" font-size="13.2" fill="#22D3EE">agent_hub.core.benchmark_scores</text>
+  <text x="462" y="76" class="mono" font-size="13.2" fill="#94A3B8">--output table</text>
+
+  <!-- Metadata pill row -->
+  <rect x="28" y="88" width="540" height="22" rx="5" fill="#132238" stroke="#22D3EE" stroke-opacity="0.28"/>
+  <text x="40" y="103" class="mono" font-size="10.8" fill="#7DD3FC">format=delta · deletionVectors=ready · columnMapping=name,id · 1 file · 3 rows · v1</text>
+
+  <!-- Real table output -->
+  <text x="28" y="136" class="mono" font-size="13" fill="#64748B">| <tspan fill="#E2E8F0" font-weight="700">model                  </tspan> | <tspan fill="#E2E8F0" font-weight="700">score</tspan> |</text>
+  <text x="28" y="156" class="mono" font-size="13" fill="#334155">|-------------------------|-------|</text>
+  <text x="28" y="176" class="mono" font-size="13" fill="#64748B">| <tspan fill="#F8FAFC">opensharing-eval-small </tspan> | <tspan fill="#34D399">0.87 </tspan> |</text>
+  <text x="28" y="196" class="mono" font-size="13" fill="#64748B">| <tspan fill="#F8FAFC">opensharing-eval-medium</tspan> | <tspan fill="#34D399">0.92 </tspan> |</text>
+  <text x="28" y="216" class="mono" font-size="13" fill="#64748B">| <tspan fill="#F8FAFC">opensharing-eval-large </tspan> | <tspan fill="#34D399">0.96 </tspan> |</text>
+
+  <!-- Divider -->
+  <line x1="28" y1="238" x2="932" y2="238" stroke="#1E293B" stroke-width="1"/>
+
+  <!-- Command 2: mount -->
+  <text x="28" y="268" class="mono" font-size="13.2" fill="#F97316">❯</text>
+  <text x="46" y="268" class="mono" font-size="13.2" fill="#F8FAFC" font-weight="600">opensharing mount</text>
+  <text x="196" y="268" class="mono" font-size="13.2" fill="#22D3EE">agent_hub.core.hello-skill</text>
+  <text x="422" y="268" class="mono" font-size="13.2" fill="#94A3B8">--target .claude/skills --lock opensharing.lock</text>
+
+  <text x="28" y="294" class="mono" font-size="12.6" fill="#34D399">✓</text>
+  <text x="46" y="294" class="mono" font-size="12.6" fill="#CBD5E1">SKILL.md frontmatter validated</text>
+  <text x="308" y="294" class="mono" font-size="12" fill="#64748B">license=MIT · allowedTools="Read Grep"</text>
+
+  <text x="28" y="316" class="mono" font-size="12.6" fill="#34D399">✓</text>
+  <text x="46" y="316" class="mono" font-size="12.6" fill="#CBD5E1">Mounted to</text>
+  <text x="134" y="316" class="mono" font-size="12.6" fill="#7DD3FC">.claude/skills/hello-skill</text>
+
+  <text x="28" y="338" class="mono" font-size="12.6" fill="#34D399">✓</text>
+  <text x="46" y="338" class="mono" font-size="12.6" fill="#CBD5E1">Pinned SHA-256</text>
+  <text x="166" y="338" class="mono" font-size="12" fill="#FDBA74">bundleSha256: 60c758fdb3a5162a...e042ebac</text>
+
+  <!-- Divider -->
+  <line x1="28" y1="360" x2="932" y2="360" stroke="#1E293B" stroke-width="1"/>
+
+  <!-- Command 3: verify -->
+  <text x="28" y="390" class="mono" font-size="13.2" fill="#F97316">❯</text>
+  <text x="46" y="390" class="mono" font-size="13.2" fill="#F8FAFC" font-weight="600">opensharing verify</text>
+  <text x="204" y="390" class="mono" font-size="13.2" fill="#94A3B8">--profile examples/sample.share --lock opensharing.lock</text>
+
+  <rect x="28" y="406" width="904" height="84" rx="8" fill="#111827" stroke="#1E293B"/>
+  <text x="46" y="430" class="mono" font-size="12.2" fill="#64748B">{</text>
+  <text x="64" y="449" class="mono" font-size="12.2" fill="#7DD3FC">"capabilities"<tspan fill="#94A3B8">: { </tspan><tspan fill="#34D399">"tables": true</tspan><tspan fill="#94A3B8">, </tspan><tspan fill="#34D399">"volumes": true</tspan><tspan fill="#94A3B8">, </tspan><tspan fill="#34D399">"models": true</tspan><tspan fill="#94A3B8">, </tspan><tspan fill="#34D399">"skills": true</tspan><tspan fill="#94A3B8"> },</tspan></text>
+  <text x="64" y="468" class="mono" font-size="12.2" fill="#7DD3FC">"lockfile"<tspan fill="#94A3B8">: { </tspan><tspan fill="#F8FAFC">"verifiedSkills": 1</tspan><tspan fill="#94A3B8">, </tspan><tspan fill="#F8FAFC">"verifiedFiles": 1</tspan><tspan fill="#94A3B8"> }, </tspan><tspan fill="#7DD3FC">"tableCheck"</tspan><tspan fill="#94A3B8">: { </tspan><tspan fill="#34D399">"cdf": true</tspan><tspan fill="#94A3B8">, </tspan><tspan fill="#FDBA74">"version": 1</tspan><tspan fill="#94A3B8">, </tspan><tspan fill="#FDBA74">"accessMode": "url"</tspan><tspan fill="#94A3B8"> }</tspan></text>
+  <text x="46" y="484" class="mono" font-size="12.2" fill="#64748B">}</text>
+
+  <!-- Subtle blinking cursor & footer strip -->
+  <text x="28" y="518" class="mono" font-size="13.2" fill="#F97316">❯</text>
+  <rect x="46" y="505" width="8" height="16" rx="1.5" fill="#22D3EE" opacity="0.85"/>
+  <text x="932" y="518" text-anchor="end" class="mono" font-size="10.8" fill="#475569">No JVM · No Python runtime · Pure Rust + Apache Arrow 60</text>
+</svg>

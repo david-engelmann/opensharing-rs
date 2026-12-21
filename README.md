@@ -1,160 +1,130 @@
-# opensharing-rs
+<p align="center">
+  <a href="https://david-engelmann.github.io/opensharing-rs/">
+    <img src="https://raw.githubusercontent.com/david-engelmann/opensharing-rs/main/assets/hero.png" alt="opensharing-rs — Zero-Copy OpenSharing v2 & Delta Sharing in Rust" width="100%" />
+  </a>
+</p>
 
-[![CI](https://github.com/david-engelmann/opensharing-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/david-engelmann/opensharing-rs/actions/workflows/ci.yml)
-[![crates.io](https://img.shields.io/crates/v/opensharing-cli.svg)](https://crates.io/crates/opensharing-cli)
-[![docs.rs](https://docs.rs/opensharing-client/badge.svg)](https://docs.rs/opensharing-client)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![MSRV: 1.88+](https://img.shields.io/badge/MSRV-1.88%2B-orange.svg)](Cargo.toml)
-[![Protocol: OpenSharing v2](https://img.shields.io/badge/protocol-OpenSharing%20v2-teal.svg)](COMPATIBILITY.md)
+<p align="center">
+  <strong>A native Rust server, async Apache Arrow client crate, and CLI for the Linux Foundation OpenSharing v2 &amp; Delta Sharing protocols.</strong><br/>
+  Zero-copy sharing of <code>Table</code>, <code>Volume</code>, <code>Model</code>, and governed <code>AgentSkill</code> assets — no JVM or Python runtime required.
+</p>
 
-`opensharing-rs` is a native Rust server, async client crate, and CLI implementing the Linux Foundation **OpenSharing v2** and **Delta Sharing** protocols for zero-copy, credential-vended sharing of `Table`, `Volume`, `Model`, and governed `AgentSkill` assets. It is built for Rust data engineering teams, AI agent runtimes, and lakehouse operators who need fast, dependency-light table queries (including Delta Deletion Vectors and Column Mapping), audited benchmark fetches, or a self-hosted `object_store`-backed sharing server without JVM or Python overhead.
+<p align="center">
+  <a href="https://crates.io/crates/opensharing-cli"><img src="https://img.shields.io/crates/v/opensharing-cli.svg?style=flat-square&amp;color=F97316" alt="crates.io" /></a>
+  <a href="https://docs.rs/opensharing-client"><img src="https://img.shields.io/docsrs/opensharing-client?style=flat-square&amp;color=22D3EE" alt="docs.rs" /></a>
+  <a href="https://github.com/david-engelmann/opensharing-rs/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/david-engelmann/opensharing-rs/ci.yml?branch=main&amp;style=flat-square&amp;label=CI" alt="CI" /></a>
+  <a href="https://ghcr.io/david-engelmann/opensharing-rs"><img src="https://img.shields.io/badge/GHCR-v0.3.0-0EA5E9?style=flat-square&amp;logo=docker&amp;logoColor=white" alt="GHCR v0.3.0" /></a>
+  <a href="Cargo.toml"><img src="https://img.shields.io/badge/MSRV-1.88%2B-orange?style=flat-square" alt="MSRV 1.88+" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-34D399?style=flat-square" alt="MIT License" /></a>
+</p>
+
+<p align="center">
+  <a href="https://david-engelmann.github.io/opensharing-rs/"><strong>Interactive Demo</strong></a> &nbsp;·&nbsp;
+  <a href="#quickstart"><strong>Quickstart</strong></a> &nbsp;·&nbsp;
+  <a href="#architecture"><strong>Architecture</strong></a> &nbsp;·&nbsp;
+  <a href="https://docs.rs/opensharing-client"><strong>API Docs</strong></a> &nbsp;·&nbsp;
+  <a href="COMPATIBILITY.md"><strong>Compatibility</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/david-engelmann/opensharing-rs/releases/latest"><strong>Releases</strong></a>
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/david-engelmann/opensharing-rs/main/assets/demo-terminal.svg" alt="opensharing CLI live output: Delta query table, governed AgentSkill mount with SHA-256 lockfile, and full provider verification" width="100%" />
+</p>
 
 > **Disclaimer:** Not affiliated with or endorsed by Databricks. Databricks product names and endpoints are referenced solely to describe protocol compatibility.
 
-```mermaid
-flowchart LR
-  CLI["opensharing CLI / Client<br/>(Delta, DV, Column Mapping, Skill Mount)"]
-  Py["Python delta-sharing / Spark"]
-  Srv["opensharing-server (Axum)<br/>(shares.toml ACLs + HMAC + /healthz)"]
-  Dbx["Databricks OpenSharing v2<br/>(*.opensharing.*.cloud.databricks.com)"]
-  Store["object_store Storage<br/>(Local FS, AWS S3, Cloudflare R2, MinIO)"]
+---
 
-  CLI -->|".share + delta-sharing-capabilities"| Srv
-  CLI -->|".share + delta-sharing-capabilities"| Dbx
-  Py -->|"HTTP Parquet / CDF / Range"| Srv
-  Srv -->|"SigV4 presigned URLs or HMAC tokens"| Store
-  Dbx -->|"Pre-signed R2/S3 URLs"| Store
-  CLI -.->|"Zero-copy fetch"| Store
-```
+## Why `opensharing-rs`?
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>Zero-Copy Apache Arrow 60</strong><br/>
+      Concurrent multi-file reads directly into Arrow <code>RecordBatch</code>es with column projection, typed partitions, internal row-tracking column stripping, and Parquet export — no JVM or Python overhead.
+    </td>
+    <td width="50%" valign="top">
+      <strong>Modern Delta Table Support</strong><br/>
+      Negotiates <code>responseformat=delta</code> with inline Z85 and external CRC32 Roaring64 <strong>Deletion Vectors</strong>, <strong>Column Mapping</strong> (<code>name</code> &amp; <code>id</code> + nested structs), time-travel snapshots, and decoded <strong>Change Data Feed</strong>.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>Self-Hosted Native <code>_delta_log</code> Server</strong><br/>
+      <code>opensharing-server</code> replays <code>_delta_log/*.json</code> commits directly with zero boilerplate config, hashed bearer ACLs, env-var secrets, SigV4 presigned URLs, HTTP <code>Range</code> (<code>206</code>), <code>/healthz</code>, and Prometheus <code>/metrics</code>.
+    </td>
+    <td width="50%" valign="top">
+      <strong>Governed AgentSkills &amp; Secret Safety</strong><br/>
+      Validates <code>SKILL.md</code> YAML frontmatter, mounts bundles atomically, pins SHA-256 digests in <code>opensharing.lock</code>, and ships a built-in VCR secret scrubber redacting tokens, JWTs, signed URLs, R2 IDs, and workspace hosts.
+    </td>
+  </tr>
+</table>
 
 ---
 
-## Workspace Layout
+## Architecture
 
-- [`crates/opensharing-proto`](crates/opensharing-proto/src/lib.rs): OpenSharing v2 & Delta Sharing Serde models, strict validation, `.share` profile loader, pagination, `opensharing.lock` SHA-256 integrity helpers, Databricks error envelopes, and the VCR secret scrubber.
-- [`crates/opensharing-server`](crates/opensharing-server/src/lib.rs): Self-hosted Axum server backed by `shares.toml` ACLs (inline or `*_env` secrets), hashed bearer tokens, native `_delta_log/*.json` reader, HMAC-SHA256 scoped storage endpoints with HTTP `Range` support, `object_store` (local FS, S3, Cloudflare R2, MinIO, Azure ADLS, GCP GCS), history timestamps, CDF (`GET .../changes`), `jsonPredicateHints` pruning, and Prometheus `GET /metrics`.
-- [`crates/opensharing-client`](crates/opensharing-client/src/lib.rs): Async Rust client with `.share` profile loading, auto-pagination, credential caching, concurrent Arrow `RecordBatch` & CDF reader (`delta_reader` supporting Roaring64 DVs, Column Mapping `name`/`id`, typed partitions, and Parquet export), capability discovery, automatic `501 -> url` fallback, governed `AgentSkill` mounting, and audited `eval-fetch`.
-- [`crates/opensharing-cli`](crates/opensharing-cli/src/main.rs): `opensharing` binary (`init`, `serve`, `ls`, `inspect`, `query`, `changes`, `pull`, `mount`, `verify`, `capture`, `eval-fetch`) with `OPENSHARING_PROFILE` support, CSV/Parquet export, and decoded CDF output.
+<p align="center">
+  <img src="https://raw.githubusercontent.com/david-engelmann/opensharing-rs/main/assets/architecture.svg" alt="opensharing-rs control plane and zero-copy object_store data plane architecture" width="100%" />
+</p>
 
 ---
 
-## Install & Quickstart (Offline Local Mode)
+## Quickstart
 
-### Install
+### 1. Install
 
 ```bash
-# Install the CLI from crates.io (requires Rust 1.88+ via rustup)
+# CLI from crates.io (Rust 1.88+)
 cargo install opensharing-cli
 
-# Or add the Rust client / protocol crates to your project
+# Or add the async Rust client & protocol crates
 cargo add opensharing-client opensharing-proto
+
+# Or run the server container directly from GHCR
+docker run --rm -p 8088:8088 ghcr.io/david-engelmann/opensharing-rs:0.3.0
 ```
 
-- **Prebuilt binaries:** Download tarballs and `.sha256` checksums for Linux (`x86_64`, `aarch64`) and macOS (`x86_64`, `aarch64`) from [GitHub Releases](https://github.com/david-engelmann/opensharing-rs/releases/latest).
-- **Container image:** Pull `ghcr.io/david-engelmann/opensharing-rs:latest` (published on tag releases) or build locally:
-  ```bash
-  docker build -t opensharing .
-  docker run --rm -p 8088:8088 opensharing
-  ```
-- **From source:**
-  ```bash
-  cargo build --release --bin opensharing
-  # or install into ~/.cargo/bin:
-  cargo install --path crates/opensharing-cli --locked
-  ```
+Prebuilt tarballs with `.sha256` checksums for Linux (`x86_64`, `aarch64`) and macOS (`x86_64`, `aarch64`) are published on **[GitHub Releases](https://github.com/david-engelmann/opensharing-rs/releases/latest)**.
 
-### 1. Start the OpenSharing v2 Server
+### 2. Start a Server & Explore Assets
 
 ```bash
-# Quickstart: scaffold a local workspace (`shares.toml`, `0600` `recipient.share`, `data/`)
+# Scaffold a local workspace (shares.toml, 0600 recipient.share, and data/)
 opensharing init --dir ./my-share --share agent_hub
 
-# Or run the built-in offline local fixtures
-cargo run -p opensharing-cli -- serve --config examples/shares.toml --bind 127.0.0.1:8088
+# Or serve the built-in offline fixture share
+opensharing serve --config examples/shares.toml --bind 127.0.0.1:8088
 
-# Production cloud backends (AWS S3, Cloudflare R2, MinIO, Azure, GCS via env vars)
-cargo run -p opensharing-cli -- serve --config examples/shares.cloud.toml --bind 0.0.0.0:8088
-
-# Unauthenticated readiness/liveness & Prometheus metrics probes
-curl -fsS http://127.0.0.1:8088/healthz
-curl -fsS http://127.0.0.1:8088/metrics
+# Production multi-cloud config (S3, R2, MinIO, Azure ADLS, GCP GCS via env vars)
+opensharing serve --config examples/shares.cloud.toml --bind 0.0.0.0:8088
 ```
 
-### 2. List Assets, Query Table Rows, and Inspect Change Data Feed
+### 3. Query Tables, Stream CDF & Mount AgentSkills
 
 ```bash
-# List accessible shares
-cargo run -p opensharing-cli -- ls --profile examples/sample.share
+# Discover shares and provider capabilities
+opensharing ls --profile examples/sample.share agent_hub.core
 
-# List assets & discovered capabilities in agent_hub.core
-cargo run -p opensharing-cli -- ls --profile examples/sample.share agent_hub.core
+# Query rows (--output json | jsonl | table | csv, --columns, --predicate-hints, --out-parquet)
+opensharing query --profile examples/sample.share agent_hub.core.benchmark_scores --output table
+opensharing query --profile examples/sample.share agent_hub.core.benchmark_scores --out-parquet ./scores.parquet
 
-# Query and decode Delta / Parquet rows (supports --columns, --predicate-hints, --out-parquet, --output json|jsonl|table|csv)
-cargo run -p opensharing-cli -- query --profile examples/sample.share agent_hub.core.benchmark_scores
-cargo run -p opensharing-cli -- query --profile examples/sample.share agent_hub.core.benchmark_scores --output table
-cargo run -p opensharing-cli -- query --profile examples/sample.share agent_hub.core.benchmark_scores --columns model,score --output csv
+# Stream and decode Change Data Feed rows
+opensharing changes --profile examples/sample.share agent_hub.core.benchmark_scores --starting-version 0 --decode
 
-# Query Change Data Feed starting at version 0 (add --decode to stream decoded rows)
-cargo run -p opensharing-cli -- changes --profile examples/sample.share agent_hub.core.benchmark_scores --starting-version 0
+# Mount a governed AgentSkill with SHA-256 lockfile verification
+opensharing mount --profile examples/sample.share agent_hub.core.hello-skill \
+  --target ./.claude/skills/ --lock opensharing.lock
+
+# Verify both mounted lockfile integrity and live server compatibility
+opensharing verify --profile examples/sample.share --lock opensharing.lock
 ```
 
-Sample `opensharing query` output:
-
-```json
-{
-  "accessMode": "url",
-  "fileCount": 1,
-  "responseFormat": "delta",
-  "rowCount": 3,
-  "rows": [
-    {
-      "model": "opensharing-eval-small",
-      "score": 0.87
-    },
-    {
-      "model": "opensharing-eval-medium",
-      "score": 0.92
-    },
-    {
-      "model": "opensharing-eval-large",
-      "score": 0.96
-    }
-  ],
-  "version": 1
-}
-```
-
-### 3. Mount a Governed `AgentSkill` & Verify Integrity
-
-```bash
-# Mount hello-skill with SKILL.md frontmatter + SHA-256 lockfile verification
-cargo run -p opensharing-cli -- mount \
-  --profile examples/sample.share \
-  agent_hub.core.hello-skill \
-  --target ./.claude/skills/ \
-  --lock opensharing.lock
-
-# Verify mounted skills offline (and optionally verify a live server profile with --profile)
-cargo run -p opensharing-cli -- verify --lock opensharing.lock
-```
-
-### 4. Pull Assets & Audited `eval-fetch`
-
-```bash
-# Pull an ML model checkpoint or table into ./downloaded/
-cargo run -p opensharing-cli -- pull --profile examples/sample.share agent_hub.core.tiny-reranker --out ./downloaded/
-
-# Stream evaluation data in memory (zero persistent cache) and append JSONL audit log
-cargo run -p opensharing-cli -- eval-fetch \
-  --profile examples/sample.share \
-  agent_hub.core.benchmark_scores \
-  --audit-log eval_audit.jsonl
-```
-
-### 5. Async Rust Client Example
+### 4. Zero-Copy Arrow in Rust
 
 ```rust,no_run
-use opensharing_client::{OpenSharingClient, ResponseFormatMode};
+use opensharing_client::{OpenSharingClient, ResponseFormatMode, TableReadOptions};
 use opensharing_proto::TableQueryRequest;
 use std::path::Path;
 
@@ -162,48 +132,68 @@ use std::path::Path;
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let client = OpenSharingClient::from_profile_path(Path::new("examples/sample.share"))?;
     let result = client
-        .read_table_rows(
+        .read_table_batches(
             "agent_hub",
             "core",
             "benchmark_scores",
             &TableQueryRequest::default(),
             ResponseFormatMode::Delta,
+            &TableReadOptions {
+                concurrency: 8,
+                columns: Some(vec!["model".into(), "score".into()]),
+                ..Default::default()
+            },
         )
         .await?;
-    println!("Read {} rows (version {:?})", result.rows.len(), result.version);
+    println!("Loaded {} Arrow RecordBatches (v{:?})", result.batches.len(), result.version);
     Ok(())
 }
 ```
 
 ---
 
-## Feature & Compatibility Matrix
+## Workspace Crates
 
-See [COMPATIBILITY.md](COMPATIBILITY.md) for the full measured report. Summary:
-
-| Feature / Target | Client (`opensharing-client`) | Server (`opensharing-server`) | Status / Notes |
+| Crate | Version | Docs | Responsibility |
 |---|---|---|---|
-| Shares, Schemas, Tables, Volumes listing & pagination | Yes | Yes | Handles Databricks `{}` empty lists |
-| Parquet & Delta `responseformat=delta` table reads | Yes | Yes | HTTP `Range` + presigned URLs |
-| Deletion Vectors (inline Z85 & external CRC32) + Column Mapping (`name`/`id`) | Yes | N/A | Verified live against Databricks `dv_cm_table` |
+| [`opensharing-proto`](crates/opensharing-proto/src/lib.rs) | [![crates.io](https://img.shields.io/crates/v/opensharing-proto.svg?style=flat-square&color=F97316)](https://crates.io/crates/opensharing-proto) | [![docs.rs](https://img.shields.io/docsrs/opensharing-proto?style=flat-square&color=22D3EE)](https://docs.rs/opensharing-proto) | OpenSharing v2 & Delta Sharing Serde models, validation, `.share` loader, `opensharing.lock`, and VCR secret scrubber |
+| [`opensharing-server`](crates/opensharing-server/src/lib.rs) | [![crates.io](https://img.shields.io/crates/v/opensharing-server.svg?style=flat-square&color=F97316)](https://crates.io/crates/opensharing-server) | [![docs.rs](https://img.shields.io/docsrs/opensharing-server?style=flat-square&color=22D3EE)](https://docs.rs/opensharing-server) | Axum server with `shares.toml` ACLs, native `_delta_log` reader, HMAC tokens, `object_store 0.14`, `/healthz`, and `/metrics` |
+| [`opensharing-client`](crates/opensharing-client/src/lib.rs) | [![crates.io](https://img.shields.io/crates/v/opensharing-client.svg?style=flat-square&color=F97316)](https://crates.io/crates/opensharing-client) | [![docs.rs](https://img.shields.io/docsrs/opensharing-client?style=flat-square&color=22D3EE)](https://docs.rs/opensharing-client) | Async client with concurrent Arrow 60 & CDF decoding, Deletion Vectors, Column Mapping, and governed skill mounting |
+| [`opensharing-cli`](crates/opensharing-cli/src/main.rs) | [![crates.io](https://img.shields.io/crates/v/opensharing-cli.svg?style=flat-square&color=F97316)](https://crates.io/crates/opensharing-cli) | [![docs.rs](https://img.shields.io/docsrs/opensharing-cli?style=flat-square&color=22D3EE)](https://docs.rs/opensharing-cli) | `opensharing` binary (`init`, `serve`, `ls`, `inspect`, `query`, `changes`, `pull`, `mount`, `verify`, `capture`, `eval-fetch`) |
+
+All four crates are published automatically from GitHub Actions via **`crates.io` OIDC Trusted Publishing (`trustpub_only: true`)**.
+
+---
+
+## Measured Compatibility
+
+Full live & offline evidence is tracked in **[COMPATIBILITY.md](COMPATIBILITY.md)**.
+
+| Feature / Target | Client | Server | Status / Notes |
+|---|---|---|---|
+| Shares, Schemas, Tables, Volumes & pagination | Yes | Yes | Handles Databricks `{}` empty list responses |
+| Parquet & `responseformat=delta` table reads | Yes | Yes | HTTP `Range` (`206`) + SigV4 presigned URLs |
+| Deletion Vectors (inline Z85 & external CRC32) + Column Mapping (`name`/`id`) | Yes | `_delta_log` | Verified live against Databricks `dv_cm_table` |
 | Change Data Feed (`GET .../changes`) & timestamp snapshots | Yes | Yes | Verified live & with Python `delta-sharing` |
-| `jsonPredicateHints` partition pruning | Pass-through | Yes | Hive `k=v/` partition segment filtering |
-| Cloud `object_store` (`s3`, `s3a`, `r2`, `gs`, `abfs`, `abfss`) | Yes | S3 / R2 / MinIO + Local | Automatic `501 -> url` fallback in client `pull` |
+| `jsonPredicateHints` partition pruning | Pass-through | Yes | Hive `k=v/` & `_delta_log` `partitionValues` |
+| Cloud `object_store 0.14` (S3, R2, MinIO, ADLS, GCS, Local FS) | Yes | Yes | Automatic `501 → url` fallback in client `pull` |
 | Python `delta-sharing` client interoperability | N/A | Yes | Verified via `./scripts/verify_python_client.sh` |
-| `Models` & governed `AgentSkills` (`.lock` verification) | Yes | Yes | Open-recipient Databricks returns `404` (`capabilities.models/skills = false`) |
+| `Models` & governed `AgentSkills` (`.lock` verification) | Yes | Yes | Databricks open-recipient `404` reported as capability |
 
 ---
 
-## Known Limitations
+<details>
+<summary><strong>Known Limitations</strong></summary>
 
-- **Databricks Unity Catalog `catalogManaged` + `v2Checkpoint` tables:** Databricks OpenSharing itself rejects external open-recipient queries on tables that retain `catalogManaged` and `v2Checkpoint` features (`400 DS_UNSUPPORTED_DELTA_TABLE_FEATURES`), even when advertised in `delta-sharing-capabilities`. Dropping `catalogManaged` and `v2Checkpoint` while keeping `deletionVectors` and `columnMapping` enabled allows `opensharing query --format delta` to read them live.
-- **Open-recipient AI Assets on Databricks:** Databricks currently returns `404 ENDPOINT_NOT_FOUND` for `models` and `skills` on open recipients. `opensharing ls` reports these as `capabilities: { models: false, skills: false }` rather than failing.
-- **R2 Temporary Table Credentials:** Databricks returns `501 DS_UNSUPPORTED_OPERATION: R2TempCredentials` when requesting `temporary-table-credentials`; `opensharing pull` automatically falls back to pre-signed URLs (`accessMode: "url"`).
-- **AWS / Azure / GCP Live Credentials & Iceberg Rows:** S3, Azure ADLS, and GCS credential stores are verified via offline unit tests only; native row decoding targets Delta/Parquet files (not Iceberg manifests).
+- **Databricks UC `catalogManaged` + `v2Checkpoint` tables:** Databricks OpenSharing rejects external open-recipient queries on tables retaining those features (`400 DS_UNSUPPORTED_DELTA_TABLE_FEATURES`). Dropping them while keeping `deletionVectors` and `columnMapping` enabled allows live `responseformat=delta` reads.
+- **Open-recipient AI Assets on Databricks:** `models` and `skills` return `404 ENDPOINT_NOT_FOUND` on open recipients; `opensharing ls` reports `capabilities: { models: false, skills: false }` instead of erroring.
+- **R2 Temporary Table Credentials:** Databricks returns `501 DS_UNSUPPORTED_OPERATION: R2TempCredentials`; `opensharing pull` automatically falls back to pre-signed URLs (`accessMode: "url"`).
+- **Live Cloud Credentials & Iceberg Rows:** AWS S3, Azure ADLS, and GCS credential stores are verified via offline tests (live capture ran on Cloudflare R2); native row decoding targets Delta/Parquet files.
 
----
+</details>
 
-## CLI Exit Codes
+<details>
+<summary><strong>CLI Exit Codes</strong></summary>
 
 | Exit Code | Meaning |
 |---|---|
@@ -211,32 +201,42 @@ See [COMPATIBILITY.md](COMPATIBILITY.md) for the full measured report. Summary:
 | `1` | Runtime, authentication, OpenSharing/Databricks API error, or SHA-256 lockfile verification failure |
 | `2` | Invalid CLI arguments or usage error |
 
----
+</details>
 
-## Recording New Live Conformance Fixtures Safely
+<details>
+<summary><strong>Recording New Live Conformance Fixtures Safely</strong></summary>
 
-See [DATABRICKS_CAPTURE.md](DATABRICKS_CAPTURE.md) and [SECURITY.md](SECURITY.md) for the full runbook:
+See [DATABRICKS_CAPTURE.md](DATABRICKS_CAPTURE.md) and [SECURITY.md](SECURITY.md):
 
-1. Provision disposable fixtures using `scripts/databricks/01_setup.sql` on a Serverless SQL Warehouse.
-2. Save the one-time `.share` profile **outside** the repository with `chmod 600 /tmp/databricks.share`.
-3. Capture and validate without leaking secrets:
-   ```bash
-   ./scripts/databricks/02_run_capture.sh /tmp/databricks.share
-   ```
-   This runs `opensharing capture` (scrubbing bearer tokens, `dapi*`, JWTs, AWS/R2 keys, R2 account IDs, emails, signed URL signatures, and Databricks workspace hostnames), scans the output with `./scripts/check_secrets.sh`, and runs `cargo test -p opensharing-cli --test conformance`.
-4. Immediately run `scripts/databricks/03_teardown.sql`, delete `/tmp/databricks.share`, and reset metastore sharing scope to `INTERNAL` if modified.
+1. Provision disposable fixtures with `scripts/databricks/01_setup.sql` on a Serverless SQL Warehouse.
+2. Save the one-time `.share` profile outside the repo with `chmod 600 /tmp/databricks.share`.
+3. Run `./scripts/databricks/02_run_capture.sh /tmp/databricks.share` (scrubs secrets, runs `./scripts/check_secrets.sh`, validates conformance).
+4. Immediately execute `scripts/databricks/03_teardown.sql`, delete `/tmp/databricks.share`, and reset metastore sharing scope to `INTERNAL`.
 
----
+</details>
 
-## Verification
+<details>
+<summary><strong>Local Verification Commands</strong></summary>
 
 ```bash
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --offline -- -D warnings
 cargo test --workspace --offline
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --offline
+cargo deny check
 ./scripts/verify_python_client.sh
 ./scripts/check_secrets.sh
 ```
 
-See [CHANGELOG.md](CHANGELOG.md), [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), and [LICENSE](LICENSE).
+</details>
+
+---
+
+<p align="center">
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="ROADMAP.md">Roadmap</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a> ·
+  <a href="CODE_OF_CONDUCT.md">Code of Conduct</a> ·
+  <a href="SECURITY.md">Security</a> ·
+  <a href="LICENSE">MIT License</a>
+</p>
