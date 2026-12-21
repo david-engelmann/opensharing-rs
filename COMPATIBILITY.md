@@ -1,6 +1,6 @@
 # Protocol & Client Compatibility Matrix
 
-This document summarizes the measured compatibility of `opensharing-rs` (`0.2.0`) against:
+This document summarizes the measured compatibility of `opensharing-rs` (`0.3.0`) against:
 1. **Live Databricks OpenSharing v2** (`*.opensharing.<region>.cloud.databricks.com`), captured in [tests/conformance/databricks_live/databricks_live.json](tests/conformance/databricks_live/databricks_live.json).
 2. **Reference Python `delta-sharing` client** (`delta_sharing.SharingClient`, `load_as_pandas`, `load_table_changes_as_pandas`), verified via [scripts/verify_python_client.sh](scripts/verify_python_client.sh).
 3. **Self-hosted E2E & unit tests** in [crates/opensharing-cli/tests/e2e_integration.rs](crates/opensharing-cli/tests/e2e_integration.rs).

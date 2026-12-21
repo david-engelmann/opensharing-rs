@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-21
+
+### Changed
+- Upgraded `object_store` from `0.12` to `0.14` (resolving transitive `quick-xml` advisories `RUSTSEC-2026-0194` & `RUSTSEC-2026-0195` and archived `rustls-pemfile` `RUSTSEC-2025-0134` — removed from `deny.toml`).
+- Upgraded `arrow-array`, `arrow-schema`, `arrow-select`, `arrow-json`, and `parquet` from `59` to `60`.
+- Upgraded `hmac` (`0.12` -> `0.13`), `sha2` (`0.10` -> `0.11`), and `chrono` (`0.4.46`).
+- Upgraded GitHub Release workflow actions to Node 24-native versions (`actions/upload-artifact@v7`, `actions/download-artifact@v7`, `docker/setup-buildx-action@v4`, `docker/login-action@v4`, `docker/metadata-action@v6`, `docker/build-push-action@v7`), added `cmake` to the `Dockerfile` builder stage, and added `CC_aarch64_unknown_linux_gnu` for `aws-lc-sys` Linux ARM64 cross-compilation.
+- Grouped `arrow-*`/`parquet` and `hmac`/`sha2` updates in `.github/dependabot.yml` and ignored `dtolnay/rust-toolchain` so MSRV `1.88` remains pinned.
+
 ## [0.2.0] - 2026-12-14
 
 ### Added

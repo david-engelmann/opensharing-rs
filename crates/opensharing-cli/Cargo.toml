@@ -20,9 +20,9 @@ name = "conformance"
 path = "../../tests/conformance/conformance.rs"
 
 [dependencies]
-opensharing-proto = { version = "0.2.0", path = "../opensharing-proto" }
-opensharing-server = { version = "0.2.0", path = "../opensharing-server" }
-opensharing-client = { version = "0.2.0", path = "../opensharing-client" }
+opensharing-proto = { version = "0.3.0", path = "../opensharing-proto" }
+opensharing-server = { version = "0.3.0", path = "../opensharing-server" }
+opensharing-client = { version = "0.3.0", path = "../opensharing-client" }
 clap.workspace = true
 tokio.workspace = true
 serde_json.workspace = true

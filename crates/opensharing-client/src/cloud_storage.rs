@@ -5,7 +5,7 @@ use object_store::azure::MicrosoftAzureBuilder;
 use object_store::gcp::{GcpCredential, GoogleCloudStorageBuilder};
 use object_store::path::Path as ObjectPath;
 use object_store::prefix::PrefixStore;
-use object_store::{ObjectStore, StaticCredentialProvider};
+use object_store::{ObjectStore, ObjectStoreExt, StaticCredentialProvider};
 use opensharing_proto::{
     validate_relative_path, ScopedObjectEntry, ScopedObjectList, TemporaryCredentials,
 };

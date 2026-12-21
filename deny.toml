@@ -7,15 +7,8 @@ no-default-features = false
 version = 2
 yanked = "warn"
 ignore = [
-  # Pinned by upstream `object_store = "0.12.5"` (`quick-xml = "0.38.0"`). Only processes XML
-  # list/error payloads from configured/vended cloud object stores, not untrusted third-party XML.
-  "RUSTSEC-2026-0194",
-  "RUSTSEC-2026-0195",
-  # Marked unmaintained upstream; no safe upgrade exists while `arrow-array 59` and `object_store 0.12` depend on `chrono`.
+  # Marked unmaintained upstream; no safe upgrade exists while `arrow-array 60` and `object_store 0.14` depend on `chrono`.
   "RUSTSEC-2026-0543",
-  "RUSTSEC-2026-0542",
-  # Archived upstream; transitive via `object_store 0.12.5` with no 0.12.x replacement yet.
-  "RUSTSEC-2025-0134",
 ]
 
 [licenses]

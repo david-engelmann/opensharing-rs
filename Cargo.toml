@@ -8,7 +8,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
 rust-version = "1.88"
 license = "MIT"
@@ -25,26 +25,26 @@ clap = { version = "4", features = ["derive"] }
 tokio = { version = "1", features = ["full"] }
 axum = "0.8"
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
-sha2 = "0.10"
+sha2 = "0.11"
 hex = "0.4"
-chrono = { version = "0.4", features = ["serde"] }
+chrono = { version = "0.4.46", features = ["serde"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
-object_store = { version = "0.12", features = ["fs", "aws", "azure", "gcp"] }
+object_store = { version = "0.14", features = ["fs", "aws", "azure", "gcp"] }
 uuid = { version = "1", features = ["v4", "serde"] }
 url = "2"
 tempfile = "3"
-hmac = "0.12"
+hmac = "0.13"
 subtle = "2"
 futures = "0.3"
 base64 = "0.22"
 regex = "1"
 percent-encoding = "2"
-parquet = { version = "59", default-features = false, features = ["arrow", "snap", "zstd", "lz4", "brotli", "flate2-zlib-rs"] }
-arrow-array = "59"
-arrow-schema = "59"
-arrow-select = "59"
-arrow-json = "59"
+parquet = { version = "60", default-features = false, features = ["arrow", "snap", "zstd", "lz4", "brotli", "flate2-zlib-rs"] }
+arrow-array = "60"
+arrow-schema = "60"
+arrow-select = "60"
+arrow-json = "60"
 roaring = "0.11"
 z85 = "3"
 crc32fast = "1"
