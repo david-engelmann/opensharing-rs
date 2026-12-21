@@ -74,7 +74,7 @@
   <!-- CENTER NODE 2: Databricks OpenSharing v2 -->
   <rect x="364" y="192" width="232" height="76" rx="10" fill="#111827" stroke="#334155" stroke-width="1.2"/>
   <text x="380" y="218" class="sans" font-size="13.5" font-weight="700" fill="#F8FAFC">Databricks OpenSharing v2</text>
-  <text x="380" y="236" class="mono" font-size="9.8" fill="#94A3B8">*.opensharing.*.cloud.databricks.com</text>
+  <text x="380" y="236" class="mono" font-size="9.8" fill="#94A3B8">*.opensharing.&lt;region&gt; endpoint</text>
   <text x="380" y="255" class="sans" font-size="10.6" fill="#94A3B8">Verified live · DV + CM + 501→URL</text>
 
   <!-- RIGHT NODE: object_store Backends -->
