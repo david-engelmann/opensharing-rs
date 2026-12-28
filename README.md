@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://david-engelmann.github.io/opensharing-rs/">
+  <a href="https://opensharing.localhouse.dev/">
     <img src="https://raw.githubusercontent.com/david-engelmann/opensharing-rs/main/assets/hero.png" alt="opensharing-rs — Zero-Copy OpenSharing v2 & Delta Sharing in Rust" width="100%" />
   </a>
 </p>
@@ -19,11 +19,12 @@
 </p>
 
 <p align="center">
-  <a href="https://david-engelmann.github.io/opensharing-rs/"><strong>Interactive Demo</strong></a> &nbsp;·&nbsp;
+  <a href="https://opensharing.localhouse.dev/"><strong>Interactive Demo</strong></a> &nbsp;·&nbsp;
   <a href="#quickstart"><strong>Quickstart</strong></a> &nbsp;·&nbsp;
   <a href="#architecture"><strong>Architecture</strong></a> &nbsp;·&nbsp;
   <a href="https://docs.rs/opensharing-client"><strong>API Docs</strong></a> &nbsp;·&nbsp;
   <a href="COMPATIBILITY.md"><strong>Compatibility</strong></a> &nbsp;·&nbsp;
+  <a href="https://localhouse.dev"><strong>localhouse.dev</strong></a> &nbsp;·&nbsp;
   <a href="https://github.com/david-engelmann/opensharing-rs/releases/latest"><strong>Releases</strong></a>
 </p>
 
@@ -75,7 +76,10 @@
 ### 1. Install
 
 ```bash
-# CLI from crates.io (Rust 1.88+)
+# Fast SHA-256 verified prebuilt binary (Linux x86_64/aarch64, macOS x86_64/arm64)
+curl -fsSL https://get.localhouse.dev/opensharing | sh
+
+# Or CLI from crates.io (Rust 1.88+)
 cargo install opensharing-cli
 
 # Or add the async Rust client & protocol crates
@@ -229,6 +233,17 @@ cargo deny check
 ```
 
 </details>
+
+---
+
+## Part of [localhouse.dev](https://localhouse.dev)
+
+*LocalStack for the Modern Lakehouse* — offline-first Rust tools for testing Databricks, Delta Lake, and Iceberg pipelines in CI with zero cloud credentials:
+
+- [`zerobus-local`](https://zerobus.localhouse.dev) ([GitHub](https://github.com/david-engelmann/zerobus-local)) — Wire-compatible Databricks Zerobus Ingest daemon landing ACID Delta Lake tables.
+- [`pipesql-rs`](https://pipesql.localhouse.dev) ([GitHub](https://github.com/david-engelmann/pipesql-rs)) — Databricks SQL &amp; GoogleSQL Pipe Syntax (`|>`) compiler, formatter, DataFusion runner &amp; live WASM playground.
+- [`icegauge`](https://icegauge.localhouse.dev) ([GitHub](https://github.com/david-engelmann/icegauge)) — Multi-engine Apache Iceberg REST conformance suite and token-scrubbing VCR replay proxy.
+- [`lakewatch-local`](https://lakewatch.localhouse.dev) ([GitHub](https://github.com/david-engelmann/lakewatch-local)) — Offline Detection-as-Code runtime, Sigma compiler, and MITRE ATT&amp;CK/ATLAS analyzer.
 
 ---
 
