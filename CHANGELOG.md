@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-28
+
+### Added
+- Visual launch overhaul with generated hero banner (`assets/hero.png`), social preview card (`assets/social-preview.png`), CLI terminal showcase (`assets/demo-terminal.svg`), and dark vector architecture diagram (`assets/architecture.svg`).
+- Interactive GitHub Pages demo site (`docs/index.html`) deployed at `https://david-engelmann.github.io/opensharing-rs/` and wired into workspace `homepage` crate metadata.
+
+### Changed
+- Upgraded `roaring` from `0.11` to `0.12` (breaking public return type `RoaringTreemap` in `opensharing-client::delta_reader`), `base64` (`0.22` -> `0.23`), `toml` (`0.8` -> `1.2`), `uuid` (`1.30`), and `thiserror` (`2.0.27`).
+- Upgraded GitHub Release workflow actions (`actions/download-artifact@v8`, `softprops/action-gh-release@v3`) and added `concurrency` cancellation to `.github/workflows/ci.yml` to prevent `macos-latest` queue starvation.
+
 ## [0.3.0] - 2026-12-21
 
 ### Changed

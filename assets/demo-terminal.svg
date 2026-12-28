@@ -26,7 +26,7 @@
   <circle cx="64" cy="21" r="6" fill="#27C93F"/>
   <text x="480" y="25" text-anchor="middle" class="sans" font-size="12.5" font-weight="500" fill="#94A3B8">opensharing — zsh — zero-copy lakehouse &amp; governed skills</text>
   <rect x="870" y="11" width="70" height="20" rx="10" fill="#0F172A" stroke="#F97316" stroke-opacity="0.6"/>
-  <text x="905" y="25" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#FB923C">v0.3.0</text>
+  <text x="905" y="25" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#FB923C">v0.4.0</text>
 
   <!-- Command 1: query -->
   <text x="28" y="76" class="mono" font-size="13.2" fill="#F97316">❯</text>

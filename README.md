@@ -13,7 +13,7 @@
   <a href="https://crates.io/crates/opensharing-cli"><img src="https://img.shields.io/crates/v/opensharing-cli.svg?style=flat-square&amp;color=F97316" alt="crates.io" /></a>
   <a href="https://docs.rs/opensharing-client"><img src="https://img.shields.io/docsrs/opensharing-client?style=flat-square&amp;color=22D3EE" alt="docs.rs" /></a>
   <a href="https://github.com/david-engelmann/opensharing-rs/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/david-engelmann/opensharing-rs/ci.yml?branch=main&amp;style=flat-square&amp;label=CI" alt="CI" /></a>
-  <a href="https://ghcr.io/david-engelmann/opensharing-rs"><img src="https://img.shields.io/badge/GHCR-v0.3.0-0EA5E9?style=flat-square&amp;logo=docker&amp;logoColor=white" alt="GHCR v0.3.0" /></a>
+  <a href="https://ghcr.io/david-engelmann/opensharing-rs"><img src="https://img.shields.io/badge/GHCR-v0.4.0-0EA5E9?style=flat-square&amp;logo=docker&amp;logoColor=white" alt="GHCR v0.4.0" /></a>
   <a href="Cargo.toml"><img src="https://img.shields.io/badge/MSRV-1.88%2B-orange?style=flat-square" alt="MSRV 1.88+" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-34D399?style=flat-square" alt="MIT License" /></a>
 </p>
@@ -82,7 +82,7 @@ cargo install opensharing-cli
 cargo add opensharing-client opensharing-proto
 
 # Or run the server container directly from GHCR
-docker run --rm -p 8088:8088 ghcr.io/david-engelmann/opensharing-rs:0.3.0
+docker run --rm -p 8088:8088 ghcr.io/david-engelmann/opensharing-rs:0.4.0
 ```
 
 Prebuilt tarballs with `.sha256` checksums for Linux (`x86_64`, `aarch64`) and macOS (`x86_64`, `aarch64`) are published on **[GitHub Releases](https://github.com/david-engelmann/opensharing-rs/releases/latest)**.

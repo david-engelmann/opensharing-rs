@@ -109,7 +109,7 @@ Target cloud budget: ~\$35 (per `DATABRICKS_CAPTURE.md`).
 
 ---
 
-## 6. Milestone 5 — `v0.3.0+` Ecosystem & Enterprise Scale (`[ ] Planned`)
+## 6. Milestone 5 — `v0.5.0+` Ecosystem & Enterprise Scale (`[ ] Planned`)
 
 - [ ] **Query Engine & Language Bindings:** Apache DataFusion `TableProvider` crate (`opensharing-datafusion`) and Python/Polars native PyO3 extension using `opensharing-client`'s zero-copy Arrow `RecordBatch` pipeline.
 - [ ] **Open Formats & Deletion/Equality Vectors:** Apache Iceberg metadata/manifest table reader alongside Delta Parquet + v2 checkpoint Parquet log compaction support.

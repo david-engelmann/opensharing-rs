@@ -8,11 +8,12 @@ members = [
 ]
 
 [workspace.package]
-version = "0.3.0"
+version = "0.4.0"
 edition = "2021"
 rust-version = "1.88"
 license = "MIT"
 repository = "https://github.com/david-engelmann/opensharing-rs"
+homepage = "https://david-engelmann.github.io/opensharing-rs/"
 keywords = ["opensharing", "delta-sharing", "databricks", "lakehouse", "ai-agents"]
 categories = ["database", "network-programming", "web-programming"]
 
@@ -20,7 +21,7 @@ categories = ["database", "network-programming", "web-programming"]
 thiserror = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-toml = "0.8"
+toml = "1.2"
 clap = { version = "4", features = ["derive"] }
 tokio = { version = "1", features = ["full"] }
 axum = "0.8"
@@ -37,7 +38,7 @@ tempfile = "3"
 hmac = "0.13"
 subtle = "2"
 futures = "0.3"
-base64 = "0.22"
+base64 = "0.23"
 regex = "1"
 percent-encoding = "2"
 parquet = { version = "60", default-features = false, features = ["arrow", "snap", "zstd", "lz4", "brotli", "flate2-zlib-rs"] }
@@ -45,7 +46,7 @@ arrow-array = "60"
 arrow-schema = "60"
 arrow-select = "60"
 arrow-json = "60"
-roaring = "0.11"
+roaring = "0.12"
 z85 = "3"
 crc32fast = "1"
 proptest = "1"

@@ -497,7 +497,7 @@
 
   <main class="container">
     <header class="hero">
-      <div class="pill"><span class="pill-dot"></span>v0.3.0 · Pure Rust · Zero-Copy Arrow 60 &amp; object_store 0.14</div>
+      <div class="pill"><span class="pill-dot"></span>v0.4.0 · Pure Rust · Zero-Copy Arrow 60 &amp; object_store 0.14</div>
       <h1>Zero-copy <span class="grad">OpenSharing v2</span> &amp; Delta Sharing in Rust</h1>
       <p class="hero-sub">
         A blazing-fast server, async Arrow client crate, and CLI for Tables, Volumes, ML Models, and governed AgentSkills — with no JVM or Python runtime required.
@@ -519,8 +519,8 @@
       <div class="hero-links">
         <a class="btn btn-primary" href="#demo">Try Interactive Demo</a>
         <a class="btn btn-ghost" href="https://crates.io/crates/opensharing-cli" target="_blank" rel="noopener">crates.io</a>
-        <a class="btn btn-ghost" href="https://docs.rs/opensharing-client/0.3.0/" target="_blank" rel="noopener">API Docs</a>
-        <a class="btn btn-ghost" href="https://github.com/david-engelmann/opensharing-rs/releases/tag/v0.3.0" target="_blank" rel="noopener">Releases (v0.3.0)</a>
+        <a class="btn btn-ghost" href="https://docs.rs/opensharing-client/0.4.0/" target="_blank" rel="noopener">API Docs</a>
+        <a class="btn btn-ghost" href="https://github.com/david-engelmann/opensharing-rs/releases/tag/v0.4.0" target="_blank" rel="noopener">Releases (v0.4.0)</a>
       </div>
 
       <div class="stats">
@@ -564,7 +564,7 @@
             <button class="fmt-btn" data-fmt="json">json</button>
             <button class="fmt-btn" data-fmt="parquet">--out-parquet</button>
           </div>
-          <span style="color:var(--dim);font-family:var(--mono);font-size:0.75rem">output captured verbatim from v0.3.0 CLI</span>
+          <span style="color:var(--dim);font-family:var(--mono);font-size:0.75rem">output captured verbatim from v0.4.0 CLI</span>
         </div>
         <div class="term-body" id="demo-output"></div>
       </div>
@@ -706,9 +706,9 @@
   <script>
     const installCmds = {
       cargo: "cargo install opensharing-cli",
-      docker: "docker pull ghcr.io/david-engelmann/opensharing-rs:0.3.0",
+      docker: "docker pull ghcr.io/david-engelmann/opensharing-rs:0.4.0",
       lib: "cargo add opensharing-client opensharing-proto",
-      bin: "curl -LO https://github.com/david-engelmann/opensharing-rs/releases/download/v0.3.0/opensharing-v0.3.0-aarch64-apple-darwin.tar.gz"
+      bin: "curl -LO https://github.com/david-engelmann/opensharing-rs/releases/download/v0.4.0/opensharing-v0.4.0-aarch64-apple-darwin.tar.gz"
     };
 
     const queryOutputs = {
@@ -798,7 +798,7 @@ opensharing-eval-large,0.96`,
 <span class="p-amber">INFO</span> opensharing-server listening on http://127.0.0.1:8088/api/2.0/sharing
 
 <span class="p-prompt">❯</span> <span class="p-cmd">curl -fsS</span> http://127.0.0.1:8088/healthz
-{"status":"ok","version":"0.3.0"}`
+{"status":"ok","version":"0.4.0"}`
       },
       rust: {
         title: "opensharing-client — zero-copy Arrow RecordBatch API",
